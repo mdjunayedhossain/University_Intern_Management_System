@@ -1,0 +1,9 @@
+/* UIMS global styles */
+
+:root {
+    --uims-primary: #1f3a5f;
+}
+
+.bg-uims {
+    background-color: var(--uims-primary);
+}
