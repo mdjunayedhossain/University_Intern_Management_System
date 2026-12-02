@@ -1,0 +1,330 @@
+<title>UIMS Workflow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a sequence diagram per stage. Four role lanes side by side; every step sits in the lane of the
+   person who does it, numbered in the order it happens, with arrows showing each hand-off. */
+:root {
+    --bg: #F5F7FA; --surface: #FFFFFF; --fg: #17222F; --muted: #5A6575; --line: #DDE3EB; --lane: #EEF2F7;
+    --navy: #10233A; --marigold: #F2A93B;
+    --adm: #2E4A6E; --csv: #A4641A; --stu: #0F7A6F; --usv: #5049A8; --all: #17222F;
+    --adm-bg: #E8EEF6; --csv-bg: #FBF0E1; --stu-bg: #E2F3F1; --usv-bg: #ECEBFA; --all-bg: #EEF1F5;
+    --arrow: #8A96A6; --result-bg: #F0F7EE; --result-fg: #2C6A22;
+    --sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #0E1621; --surface: #152131; --fg: #E6ECF3; --muted: #9AA8B8; --line: #263548; --lane: #121D2B;
+    --adm: #A9C1E3; --csv: #F2B866; --stu: #5CCABC; --usv: #ABA6F2; --all: #E6ECF3;
+    --adm-bg: #1C2B40; --csv-bg: #33261A; --stu-bg: #15302D; --usv-bg: #232246; --all-bg: #1E2A3A;
+    --arrow: #6B7A8C; --result-bg: #17301A; --result-fg: #9BD58F; color-scheme: dark; } }
+:root[data-theme="dark"] {
+    --bg: #0E1621; --surface: #152131; --fg: #E6ECF3; --muted: #9AA8B8; --line: #263548; --lane: #121D2B;
+    --adm: #A9C1E3; --csv: #F2B866; --stu: #5CCABC; --usv: #ABA6F2; --all: #E6ECF3;
+    --adm-bg: #1C2B40; --csv-bg: #33261A; --stu-bg: #15302D; --usv-bg: #232246; --all-bg: #1E2A3A;
+    --arrow: #6B7A8C; --result-bg: #17301A; --result-fg: #9BD58F; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 1.15rem; margin: 0; text-wrap: balance; }
+.lead { color: var(--muted); max-width: 68ch; margin: 0 0 20px; }
+.eyebrow { font: 600 .72rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* Roles legend */
+.roles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 26px; }
+.role { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.role b { display: flex; align-items: center; gap: 8px; font-size: .92rem; }
+.role span { display: block; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+.role code { font-family: var(--mono); font-size: .76rem; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--c); }
+
+/* Overview */
+.overview { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 16px 10px; margin: 0 0 30px; }
+.overview .scroll { overflow-x: auto; }
+.overview svg { display: block; width: 100%; min-width: 860px; height: auto; color: var(--fg); }
+figcaption { color: var(--muted); font-size: .85rem; margin-top: 6px; }
+
+/* Lanes header */
+.lanes-head { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: grid;
+    grid-template-columns: 150px repeat(4, minmax(0, 1fr)); gap: 0 14px; background: var(--bg);
+    padding: 10px 0; border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.lanes-head div { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: .85rem; min-width: 0; }
+
+/* Stages */
+.stage { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.stage-label { min-width: 0; }
+.stage-label .num { font: 500 .78rem var(--mono); color: var(--muted); }
+.stage-label p { color: var(--muted); font-size: .82rem; margin: 6px 0 0; }
+.repeat { display: inline-block; margin-top: 8px; font-size: .74rem; font-weight: 600; color: var(--csv);
+    background: var(--csv-bg); border-radius: 999px; padding: 2px 9px; }
+.flow { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 14px; min-width: 0;
+    background: linear-gradient(90deg, var(--lane) 0 calc(25% - 10.5px), transparent 0 calc(25% + 3.5px), var(--lane) 0 calc(50% - 7px),
+        transparent 0 calc(50% + 7px), var(--lane) 0 calc(75% - 3.5px), transparent 0 calc(75% + 10.5px), var(--lane) 0);
+    border-radius: 10px; padding: 12px 0; }
+.flow svg.links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 0; }
+.card { position: relative; z-index: 1; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px 11px; min-width: 0; margin: 0 8px; box-shadow: 0 1px 2px rgba(16, 35, 58, .06); }
+.card.all { margin: 0 8px; background: var(--all-bg); }
+.card header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.n { font: 500 .74rem/1 var(--mono); min-width: 26px; height: 22px; padding: 0 6px; border-radius: 6px; display: inline-grid;
+    place-items: center; background: var(--rb); color: var(--rc); flex: none; }
+.card h3 { font-size: .93rem; margin: 0; line-height: 1.3; }
+.who { display: none; font-size: .72rem; font-weight: 600; color: var(--rc); margin-bottom: 4px; }
+.card p { margin: 0; font-size: .84rem; color: var(--muted); }
+.card .where { display: block; margin-top: 6px; font-size: .74rem; color: var(--muted); }
+.card .where b { font-weight: 600; color: var(--fg); }
+.result { margin-top: 7px; font-size: .78rem; font-weight: 600; color: var(--result-fg); background: var(--result-bg);
+    border-radius: 6px; padding: 3px 8px; display: inline-block; }
+.r-adm { --rc: var(--adm); --rb: var(--adm-bg); --c: var(--adm); }
+.r-csv { --rc: var(--csv); --rb: var(--csv-bg); --c: var(--csv); }
+.r-stu { --rc: var(--stu); --rb: var(--stu-bg); --c: var(--stu); }
+.r-usv { --rc: var(--usv); --rb: var(--usv-bg); --c: var(--usv); }
+.r-all { --rc: var(--all); --rb: var(--surface); --c: var(--all); }
+
+.always { margin-top: 30px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.always ul { margin: 10px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 22px; }
+.always li { font-size: .86rem; color: var(--muted); min-width: 0; }
+.always li b { color: var(--fg); display: block; font-size: .9rem; }
+.note { color: var(--muted); font-size: .82rem; margin-top: 18px; }
+
+@media (max-width: 860px) {
+    .roles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lanes-head { display: none; }
+    .stage { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .flow { grid-template-columns: minmax(0, 1fr); background: none; padding: 0; gap: 18px; }
+    .flow .card { grid-column: 1 !important; margin: 0; }
+    .who { display: block; }
+    .always ul { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) { .roles { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 1.55rem; } }
+</style>
+
+<div class="wrap">
+    <p class="eyebrow">East Valley University · Internship portal</p>
+    <h1>UIMS Workflow</h1>
+    <p class="lead">Who does what, and in which order, from setting up a semester to the certificate. Each step sits in the
+        column of the person who does it. Numbers give the order; arrows show where the work passes to someone else.</p>
+
+    <div class="roles" aria-label="Roles and demo accounts">
+        <div class="role r-adm"><b><i class="dot"></i>University Admin</b><span>Demo: <code>admin</code></span></div>
+        <div class="role r-csv"><b><i class="dot"></i>Company Supervisor</b><span>Demo: <code>csv.nova</code>, <code>csv.delta</code></span></div>
+        <div class="role r-stu"><b><i class="dot"></i>Student</b><span>Demo: <code>student1</code> to <code>student12</code></span></div>
+        <div class="role r-usv"><b><i class="dot"></i>University Supervisor</b><span>Demo: <code>usv.rahman</code></span></div>
+    </div>
+
+    <figure class="overview">
+        <p class="eyebrow" style="margin:0 0 10px">The whole journey at a glance</p>
+        <div class="scroll">
+        <svg viewBox="0 0 1120 170" role="img" aria-label="Eight stages in order: set up, join, hire, assign supervisors, proposal, weekly work, finish, after. Meetings and extensions can happen at any time between assignment and finish.">
+            <defs>
+                <marker id="ov-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+                </marker>
+            </defs>
+            <g font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="13" text-anchor="middle">
+                <g fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.5" marker-end="url(#ov-arrow)">
+                    <line x1="120" y1="44" x2="140" y2="44"/><line x1="260" y1="44" x2="280" y2="44"/>
+                    <line x1="400" y1="44" x2="420" y2="44"/><line x1="540" y1="44" x2="560" y2="44"/>
+                    <line x1="680" y1="44" x2="700" y2="44"/><line x1="820" y1="44" x2="840" y2="44"/>
+                    <line x1="960" y1="44" x2="980" y2="44"/>
+                </g>
+                <g stroke="currentColor" stroke-opacity=".35" fill="none">
+                    <rect x="0" y="20" width="120" height="48" rx="9"/><rect x="140" y="20" width="120" height="48" rx="9"/>
+                    <rect x="280" y="20" width="120" height="48" rx="9"/><rect x="420" y="20" width="120" height="48" rx="9"/>
+                    <rect x="560" y="20" width="120" height="48" rx="9"/><rect x="700" y="20" width="120" height="48" rx="9"/>
+                    <rect x="840" y="20" width="120" height="48" rx="9"/><rect x="980" y="20" width="120" height="48" rx="9"/>
+                </g>
+                <g fill="currentColor">
+                    <text x="60" y="41" font-weight="600">1 Set up</text><text x="60" y="58" font-size="11" fill-opacity=".65">Admin</text>
+                    <text x="200" y="41" font-weight="600">2 Join</text><text x="200" y="58" font-size="11" fill-opacity=".65">Register, approve</text>
+                    <text x="340" y="41" font-weight="600">3 Hire</text><text x="340" y="58" font-size="11" fill-opacity=".65">Post, apply, select</text>
+                    <text x="480" y="41" font-weight="600">4 Assign</text><text x="480" y="58" font-size="11" fill-opacity=".65">Supervisors</text>
+                    <text x="620" y="41" font-weight="600">5 Proposal</text><text x="620" y="58" font-size="11" fill-opacity=".65">Submit, review</text>
+                    <text x="760" y="41" font-weight="600">6 Weekly work</text><text x="760" y="58" font-size="11" fill-opacity=".65">Tasks, reviews</text>
+                    <text x="900" y="41" font-weight="600">7 Finish</text><text x="900" y="58" font-size="11" fill-opacity=".65">Marks, certificate</text>
+                    <text x="1040" y="41" font-weight="600">8 After</text><text x="1040" y="58" font-size="11" fill-opacity=".65">Stories, reports</text>
+                </g>
+                <!-- Meetings and extensions run alongside stages 4 to 7 -->
+                <path d="M480 68 V112 H900 V68" fill="none" stroke="#F2A93B" stroke-width="1.5" stroke-dasharray="5 4"/>
+                <rect x="560" y="98" width="260" height="30" rx="15" fill="#F2A93B" fill-opacity=".16" stroke="#F2A93B"/>
+                <text x="690" y="118" fill="currentColor" font-weight="600">Meetings and extensions, any time</text>
+                <text x="690" y="152" fill="currentColor" fill-opacity=".65" font-size="12">Notifications go out by dashboard and email at every hand-off</text>
+            </g>
+        </svg>
+        </div>
+        <figcaption>Stages run left to right. The dashed band shows that meetings and extension requests can happen at any point
+            between supervisor assignment and the end of the internship.</figcaption>
+    </figure>
+
+    <div class="lanes-head" aria-hidden="true">
+        <div></div>
+        <div class="r-adm"><i class="dot"></i>University Admin</div>
+        <div class="r-csv"><i class="dot"></i>Company Supervisor</div>
+        <div class="r-stu"><i class="dot"></i>Student</div>
+        <div class="r-usv"><i class="dot"></i>University Supervisor</div>
+    </div>
+
+    <div id="stages"></div>
+
+    <section class="always">
+        <h2>Available at any time, for every role</h2>
+        <ul>
+            <li><b>Notifications</b>Bell icon and email for every decision, task, meeting and review.</li>
+            <li><b>My Profile</b>Name, email, phone and profile picture; students also skills, projects and CV.</li>
+            <li><b>Change password</b>A 6-digit code is emailed first, then the new password is set.</li>
+            <li><b>Forgot password</b>From the login page: enter the account email, receive a code, set a new password.</li>
+            <li><b>Calendar</b>Meetings and task deadlines in one view.</li>
+            <li><b>Light and dark mode</b>Moon/sun button in the top bar.</li>
+        </ul>
+    </section>
+    <p class="note">Rules the system enforces along the way: nobody can log in before the admin approves them; a student
+        holds only one placement; a proposal needs an assigned supervisor; a supervisor cannot take more students than
+        their limit; the certificate needs the company's final evaluation; an internship can be completed only after all
+        marks are in, and is read-only afterwards.</p>
+</div>
+
+<script>
+(function () {
+    var LANES = { adm: 1, csv: 2, stu: 3, usv: 4 };
+    var ROLE = { adm: 'University Admin', csv: 'Company Supervisor', stu: 'Student', usv: 'University Supervisor', all: 'Everyone' };
+    // Each stage: steps in order. Steps that share `g` happen in parallel (same row).
+    var STAGES = [
+        { title: 'Set up', note: 'Done once by the admin before anyone else joins.', steps: [
+            { n: '1', r: 'adm', t: 'Log in', d: 'The first admin account is created by the demo seed or createsuperuser.' },
+            { n: '2', r: 'adm', t: 'Settings', d: 'University name, which roles may register, supervisor limit, upload size, AI and email switches.', w: 'Settings' },
+            { n: '3', r: 'adm', t: 'Departments', d: 'Add the departments people pick when they register (CSE, EEE, BBA).', w: 'Semester & Grading › Departments' },
+            { n: '4', r: 'adm', t: 'Semester', d: 'Create Spring, Summer or Fall; dates fill in. Mark it current.', w: 'Semester & Grading' },
+            { n: '5', r: 'adm', t: 'Grading weights', d: 'University marks, company evaluation, final report. Must total 100%.', res: 'Ready for registrations' }
+        ]},
+        { title: 'Join', note: 'Everyone registers, then waits for the admin.', steps: [
+            { n: '6', r: 'csv', g: 1, t: 'Register company', d: 'The first supervisor of a company also sends its access request.', res: 'Pending' },
+            { n: '7', r: 'stu', g: 1, t: 'Register', d: 'Student ID, department, batch.', res: 'Pending' },
+            { n: '8', r: 'usv', g: 1, t: 'Register', d: 'Department and designation.', res: 'Pending' },
+            { n: '9', r: 'adm', t: 'Approve', d: 'Approve accounts under Users. Approving a company under Company Requests also approves its supervisor.', w: 'Users · Company Requests', res: 'Accounts active' },
+            { n: '10', r: 'all', t: 'Log in and complete My Profile', d: 'Everyone adds a picture and contact details. Students add skills, projects and a CV; these drive the AI match.' }
+        ]},
+        { title: 'Hire', note: 'Company posts, students apply, company selects.', steps: [
+            { n: '11', r: 'csv', t: 'Post an internship', d: '"Draft with AI" writes the text; edit it and publish as Open.', w: 'Internship Posts' },
+            { n: '12', r: 'stu', t: 'Search and apply', d: 'Filter by company, field, location, duration. "Recommended for you" ranks posts by match. Can withdraw while Applied or Shortlisted.', w: 'Internships' },
+            { n: '13', r: 'csv', t: 'Review applicants', d: 'Sorted by AI match score; filter by department, CGPA, skills, projects. Shortlist.', w: 'Applicants' },
+            { n: '14', r: 'csv', t: 'Select', d: 'Choose the intern.', res: 'Placement created; other applications withdrawn' }
+        ]},
+        { title: 'Assign supervisors', note: 'Needed before the proposal and tasks.', steps: [
+            { n: '15', r: 'adm', t: 'Assign supervisors', d: '"Suggest supervisors" ranks by department and free places. Pick a university and a company supervisor.', w: 'Assignments', res: 'Student active; limit checked' }
+        ]},
+        { title: 'Proposal', note: 'Repeats until approved.', steps: [
+            { n: '16', r: 'stu', t: 'Submit proposal', d: 'Title, description and an optional file.', w: 'Proposal' },
+            { n: '17', r: 'usv', t: 'Review proposal', d: 'Approve, Reject, or Request revision. A comment is required to reject or ask for revision.', w: 'Proposals' },
+            { n: '18', r: 'stu', t: 'Revise if asked', d: 'Submit a new version; it goes back to step 17.', res: 'Proposal approved' }
+        ]},
+        { title: 'Weekly work', note: 'The main loop of the internship.', repeat: 'Repeats every week', steps: [
+            { n: '19', r: 'usv', t: 'Assign tasks', d: 'Weekly task with a deadline, to one or more students.', w: 'Tasks' },
+            { n: '20', r: 'stu', t: 'Submit work', d: 'Short description and a file. Late work is marked by the semester rule.', w: 'Tasks' },
+            { n: '21', r: 'csv', g: 2, t: 'Comment', d: 'Comment is required; "Draft with AI" suggests one.' },
+            { n: '22', r: 'usv', g: 2, t: 'Rate', d: 'Good, Satisfactory or Bad, with comments. "AI summary" condenses a period of work.' },
+            { n: '23', r: 'stu', t: 'Read reviews', d: 'Sees both supervisors’ comments and the rating.', res: 'Progress on the journey rail' }
+        ]},
+        { title: 'When needed', note: 'Meetings and extensions, any time during the internship.', steps: [
+            { n: 'M1', r: 'stu', t: 'Request a meeting', d: 'Choose a supervisor, describe the problem, suggest a time.', w: 'Meetings & Calendar' },
+            { n: 'M2', r: 'usv', t: 'Schedule it', d: 'Set the time and a Zoom or Google Meet link. A company supervisor can do the same.' },
+            { n: 'M3', r: 'stu', t: 'Accept or ask for a new time', d: 'A new time goes back to M2.', res: 'On both calendars' },
+            { n: 'E1', r: 'stu', t: 'Request an extension', d: 'Reason and the new end date.', w: 'Extension' },
+            { n: 'E2', r: 'csv', g: 3, t: 'Give opinion', d: 'Recommend or not, with a comment.' },
+            { n: 'E3', r: 'usv', g: 3, t: 'Give opinion', d: 'Recommend or not, with a comment.' },
+            { n: 'E4', r: 'adm', t: 'Approve or reject', d: 'Possible only after both opinions are in.', res: 'End date moves; student notified' }
+        ]},
+        { title: 'Finish', note: 'Marks, grade, certificate, close.', steps: [
+            { n: '24', r: 'stu', t: 'Upload final report', d: 'Final report and presentation files.', w: 'Results' },
+            { n: '25', r: 'usv', g: 4, t: 'Enter marks', d: 'University supervisor marks and final report marks.', w: 'Grading' },
+            { n: '26', r: 'csv', g: 4, t: 'Final evaluation', d: 'Company evaluation marks with a live grade preview.', w: 'Interns' },
+            { n: '27', r: 'csv', t: 'Issue certificate', d: 'PDF certificate; needs the final evaluation.', res: 'Final grade computed from the weights' },
+            { n: '28', r: 'usv', t: 'Complete internship', d: 'The admin can also do this. Needs every mark. Frees the supervisor’s place.', res: 'Read-only history' },
+            { n: '29', r: 'stu', t: 'Results and story', d: 'See the grade, download the certificate, write a story for juniors.', w: 'Results · Public Intern Page › My story' }
+        ]},
+        { title: 'After', note: 'Public page and admin oversight.', steps: [
+            { n: '30', r: 'all', t: 'Public intern page', d: 'Anyone, without logging in, sees partner companies and the stories students chose to share.' },
+            { n: '31', r: 'adm', t: 'Moderate and report', d: 'Hide a story if needed. Analytics, PDF and Excel reports with an AI summary, audit trail, backups.', w: 'Dashboard › Intern stories · Reports & Analytics · Audit Trail · Backups' }
+        ]}
+    ];
+
+    var root = document.getElementById('stages');
+    var html = '';
+    STAGES.forEach(function (s, si) {
+        var groups = [], seen = {};
+        s.steps.forEach(function (st) {
+            var key = st.g ? 'g' + st.g : 'n' + st.n;
+            if (!(key in seen)) { seen[key] = groups.length; groups.push([]); }
+            groups[seen[key]].push(st);
+        });
+        html += '<section class="stage" aria-labelledby="st-' + si + '"><div class="stage-label"><span class="num">Stage ' + (si + 1) +
+            '</span><h2 id="st-' + si + '">' + s.title + '</h2><p>' + s.note + '</p>' +
+            (s.repeat ? '<span class="repeat">' + s.repeat + '</span>' : '') + '</div><div class="flow">';
+        groups.forEach(function (grp, gi) {
+            grp.forEach(function (st) {
+                var col = st.r === 'all' ? '1 / -1' : String(LANES[st.r]);
+                html += '<article class="card r-' + st.r + (st.r === 'all' ? ' all' : '') + '" data-group="' + gi +
+                    '" style="grid-column:' + col + ';grid-row:' + (gi + 1) + '">' +
+                    '<span class="who">' + ROLE[st.r] + '</span>' +
+                    '<header><span class="n">' + st.n + '</span><h3>' + st.t + '</h3></header>' +
+                    '<p>' + st.d + '</p>' +
+                    (st.w ? '<span class="where">Menu: <b>' + st.w + '</b></span>' : '') +
+                    (st.res ? '<span class="result">' + st.res + '</span>' : '') + '</article>';
+            });
+        });
+        html += '</div></section>';
+    });
+    root.innerHTML = html;
+
+    // Hand-off arrows: from every card of one row to every card of the next row, drawn behind the cards.
+    var NS = 'http://www.w3.org/2000/svg';
+    function draw() {
+        document.querySelectorAll('.flow').forEach(function (flow) {
+            var old = flow.querySelector('svg.links');
+            if (old) old.remove();
+            var box = flow.getBoundingClientRect();
+            var svg = document.createElementNS(NS, 'svg');
+            svg.setAttribute('class', 'links');
+            svg.setAttribute('aria-hidden', 'true');
+            svg.setAttribute('viewBox', '0 0 ' + box.width + ' ' + box.height);
+            svg.innerHTML = '<defs><marker id="m' + Math.random().toString(36).slice(2) + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--arrow)"/></marker></defs>';
+            var markerId = svg.querySelector('marker').id;
+            var cards = Array.prototype.slice.call(flow.querySelectorAll('.card'));
+            var rows = {};
+            cards.forEach(function (c) { (rows[c.dataset.group] = rows[c.dataset.group] || []).push(c); });
+            var keys = Object.keys(rows).map(Number).sort(function (a, b) { return a - b; });
+            for (var k = 0; k < keys.length - 1; k++) {
+                rows[keys[k]].forEach(function (a) {
+                    rows[keys[k + 1]].forEach(function (b) {
+                        var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+                        var x1 = ra.left + ra.width / 2 - box.left, y1 = ra.bottom - box.top;
+                        var x2 = rb.left + rb.width / 2 - box.left, y2 = rb.top - box.top;
+                        if (b.classList.contains('all')) x2 = x1;
+                        if (a.classList.contains('all')) x1 = x2;
+                        var mid = y1 + (y2 - y1) / 2;
+                        var d = Math.abs(x1 - x2) < 2 ? 'M' + x1 + ' ' + y1 + ' V' + (y2 - 1)
+                            : 'M' + x1 + ' ' + y1 + ' V' + mid + ' H' + x2 + ' V' + (y2 - 1);
+                        var p = document.createElementNS(NS, 'path');
+                        p.setAttribute('d', d);
+                        p.setAttribute('style', 'fill:none;stroke:var(--arrow);stroke-width:1.5');
+                        p.setAttribute('marker-end', 'url(#' + markerId + ')');
+                        svg.appendChild(p);
+                    });
+                });
+            }
+            flow.insertBefore(svg, flow.firstChild);
+        });
+    }
+    var t;
+    function schedule() { clearTimeout(t); t = setTimeout(draw, 60); }
+    draw();
+    window.addEventListener('resize', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.querySelector('.wrap'));
+})();
+</script>
