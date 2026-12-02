@@ -1,0 +1,6 @@
+<div class="uims-card text-center mx-auto py-5 px-4" style="max-width: 560px">
+    <p class="mono text-muted mb-2">Error {{ code }}</p>
+    <h1 class="h2">{{ heading }}</h1>
+    <p class="text-muted">{{ text }}</p>
+    <a class="btn btn-primary" href="{% if request.user.is_authenticated %}{% url 'core:dashboard' %}{% else %}{% url 'core:home' %}{% endif %}">Go to {% if request.user.is_authenticated %}dashboard{% else %}home page{% endif %}</a>
+</div>

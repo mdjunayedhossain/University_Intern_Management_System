@@ -1,0 +1,15 @@
+Dear {{ name }},
+
+{{ title }}
+
+{{ message }}
+{% if url %}
+{{ action_label }}: {{ url }}
+{% endif %}
+Kind regards,
+Internship Office
+{{ site.university_name }}
+
+--
+This is an automated message from {{ site.system_name }}. Please do not reply to this email.{% if site.support_email %}
+Need help? Contact {{ site.support_email }}.{% endif %}

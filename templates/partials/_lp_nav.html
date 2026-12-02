@@ -1,0 +1,48 @@
+{% load uims_tags %}{% with page=request.resolver_match.url_name %}
+
+<header class="lp lp-nav" id="lpNav">
+    <div class="lp-wrap lp-nav__bar">
+        <a class="lp-brand" href="{% url 'core:home' %}" aria-label="{{ portal.system_name }} home"><span class="uims-brand__mark">{{ portal.system_name|slice:':2'|upper }}</span>{{ portal.system_name }}</a>
+        <nav class="lp-nav__links" aria-label="Main">
+            <a href="{% url 'core:home' %}#roles">Roles</a>
+            <a href="{% url 'core:home' %}#how">How it works</a>
+            <a href="{% url 'core:about' %}"{% if page == 'about' %} class="is-active" aria-current="page"{% endif %}>About</a>
+            <a href="{% url 'core:faq' %}"{% if page == 'faq' %} class="is-active" aria-current="page"{% endif %}>FAQ</a>
+            <a href="{% url 'core:contact' %}"{% if page == 'contact' %} class="is-active" aria-current="page"{% endif %}>Contact</a>
+            {% if portal.public_page_enabled %}<a href="{% url 'core:public_page' %}">Intern stories</a>{% endif %}
+        </nav>
+        <div class="lp-nav__right">
+            <button class="lp-icon-btn uims-theme-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Dark mode">{% icon 'moon' 'uims-icon--moon' %}{% icon 'sun' 'uims-icon--sun' %}</button>
+            {% if request.user.is_authenticated %}
+                <a class="lp-btn lp-btn--primary lp-btn--sm lp-nav__cta" href="{% url 'core:dashboard' %}">Open dashboard</a>
+            {% else %}
+                <a class="lp-nav__login" href="{% url 'accounts:login' %}">Log in</a>
+                <a class="lp-btn lp-btn--primary lp-btn--sm lp-nav__cta" href="{% url 'accounts:register' %}">Register</a>
+            {% endif %}
+            <button class="lp-icon-btn lp-nav__burger" type="button" id="lpOpen" aria-label="Open menu" aria-controls="lpDrawer" aria-expanded="false">{% icon 'menu' %}</button>
+        </div>
+    </div>
+    <div class="lp-drawer" id="lpDrawer" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="lp-wrap lp-drawer__top">
+            <span class="lp-brand"><span class="uims-brand__mark">{{ portal.system_name|slice:':2'|upper }}</span>{{ portal.system_name }}</span>
+            <button class="lp-icon-btn" type="button" id="lpClose" aria-label="Close menu">{% icon 'x' %}</button>
+        </div>
+        <nav class="lp-wrap" aria-label="Menu">
+            <a class="lp-drawer__link" href="{% url 'core:home' %}#roles">Roles</a>
+            <a class="lp-drawer__link" href="{% url 'core:home' %}#how">How it works</a>
+            <a class="lp-drawer__link" href="{% url 'core:about' %}">About</a>
+            <a class="lp-drawer__link" href="{% url 'core:faq' %}">FAQ</a>
+            <a class="lp-drawer__link" href="{% url 'core:contact' %}">Contact</a>
+            {% if portal.public_page_enabled %}<a class="lp-drawer__link" href="{% url 'core:public_page' %}">Intern stories</a>{% endif %}
+            <div class="lp-drawer__actions">
+                {% if request.user.is_authenticated %}
+                    <a class="lp-btn lp-btn--primary" href="{% url 'core:dashboard' %}">Open dashboard {% icon 'chevron' %}</a>
+                {% else %}
+                    <a class="lp-btn lp-btn--ghost" href="{% url 'accounts:login' %}">Log in</a>
+                    <a class="lp-btn lp-btn--primary" href="{% url 'accounts:register' %}">Register {% icon 'chevron' %}</a>
+                {% endif %}
+            </div>
+        </nav>
+    </div>
+</header>
+{% endwith %}

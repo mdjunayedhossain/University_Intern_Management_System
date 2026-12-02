@@ -1,0 +1,79 @@
+/* ==========================================================================
+   UIMS interaction polish (FB-001, reduced by FB-004 review).
+   Rule: motion explains state or responds to the user. No decoration for its own sake;
+   the Journey Rail stays the only showpiece (DESIGN.md §11.1). Tokens only; reduced-motion safe.
+   ========================================================================== */
+
+/* Top bar: quiet translucency so scrolled content reads as "under" it */
+.uims-topbar { background: rgba(255, 255, 255, .9); backdrop-filter: saturate(160%) blur(8px);
+    -webkit-backdrop-filter: saturate(160%) blur(8px); }
+
+/* Sidebar: active marker grows in; icons pick up the accent on hover and when active */
+.uims-nav-link .uims-icon { transition: color var(--dur-fast) var(--ease-in-out); }
+.uims-nav-link:hover .uims-icon, .uims-nav-link.active .uims-icon { color: var(--uims-marigold); }
+.uims-nav-link.active::before { transform-origin: center; animation: uims-bar-in var(--dur-base) var(--ease-out) both; }
+@keyframes uims-bar-in { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* Dropdowns open from their anchor */
+.dropdown-menu.show { animation: uims-pop var(--dur-fast) var(--ease-out) both; transform-origin: top right; }
+@keyframes uims-pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* Hoverable table rows get a thin accent edge (shows which row an action applies to) */
+.uims-table.table-hover tbody tr:hover { box-shadow: inset 2px 0 0 var(--uims-navy-600); }
+
+/* Public hero: copy and journey panel enter once */
+.uims-eyebrow { color: var(--uims-marigold); font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; }
+.uims-hero .lead { color: rgba(226, 231, 238, .86); font-size: 1.125rem; }
+.uims-hero__copy > * { animation: uims-fade-up var(--dur-slow) var(--ease-out) both; }
+.uims-hero__copy > *:nth-child(2) { animation-delay: 60ms; }
+.uims-hero__copy > *:nth-child(3) { animation-delay: 120ms; }
+.uims-hero__copy > *:nth-child(4) { animation-delay: 180ms; }
+.uims-hero__copy > *:nth-child(5) { animation-delay: 240ms; }
+.uims-hero__stats { display: flex; flex-wrap: wrap; gap: 2.5rem; margin: 2.5rem 0 0; padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, .12); }
+.uims-hero__stats dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: rgba(226, 231, 238, .62); font-weight: 500; }
+.uims-hero__stats dd { font-size: 1.75rem; font-weight: 600; color: #fff; margin: .15rem 0 0; font-variant-numeric: tabular-nums; }
+.uims-hero__panel { background: var(--uims-navy); border: 1px solid rgba(255, 255, 255, .1); border-radius: var(--r-panel);
+    padding: 24px; box-shadow: 0 24px 48px -28px rgba(0, 0, 0, .6);
+    animation: uims-fade-up var(--dur-slow) var(--ease-out) 150ms both; }
+.uims-hero__steps { list-style: none; margin: 0; padding: 0; position: relative; }
+.uims-hero__steps::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 22px; width: 2px;
+    background: linear-gradient(180deg, var(--uims-teal) 0%, var(--uims-teal) 50%, rgba(255, 255, 255, .15) 50%); }
+.uims-hero__steps li { position: relative; padding: 0 0 14px 28px; color: rgba(226, 231, 238, .55); font-size: .92rem; }
+.uims-hero__steps li:last-child { padding-bottom: 0; }
+.uims-hero__steps li span { position: absolute; left: 0; top: 4px; width: 14px; height: 14px; border-radius: 50%;
+    background: var(--uims-navy); border: 2px solid rgba(255, 255, 255, .3); }
+.uims-hero__steps li.is-done { color: #fff; }
+.uims-hero__steps li.is-done span { background: var(--uims-teal); border-color: var(--uims-teal); }
+.uims-hero__steps li.is-current { color: #fff; font-weight: 600; }
+.uims-hero__steps li.is-current span { border: 3px solid var(--uims-marigold); background: var(--uims-navy-900); }
+.uims-hero--compact h1 { font-size: 2.25rem; max-width: 22ch; }
+.py-lg-6 { padding-top: 5rem !important; padding-bottom: 5rem !important; }
+
+/* Role cards on the home page */
+.uims-role-card__icon { width: 40px; height: 40px; border-radius: 10px; display: inline-grid; place-items: center; margin-bottom: .9rem;
+    color: var(--uims-navy); background: var(--uims-paper); border: 1px solid var(--uims-line); }
+.uims-role-card__icon .uims-icon { width: 20px; height: 20px; }
+.uims-role-card h3 { font-size: 1rem; }
+.uims-story { display: flex; flex-direction: column; }
+
+/* Scroll reveal for public pages (only blocks that start below the fold; JS adds .is-pending) */
+[data-reveal] { transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 50ms); }
+[data-reveal].is-pending { opacity: 0; transform: translateY(12px); }
+
+/* Auth pages */
+.uims-auth__card { box-shadow: var(--shadow-float); border: 0; }
+.uims-auth__side { background-color: var(--uims-navy-900);
+    background-image: linear-gradient(rgba(46, 85, 131, .25) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(46, 85, 131, .25) 1px, transparent 1px);
+    background-size: 40px 40px; }
+
+/* Toasts sit below the app top bar */
+.uims-app ~ .uims-toasts { top: calc(var(--topbar-h) + 12px); }
+
+@media (prefers-reduced-motion: reduce) {
+    [data-reveal].is-pending { opacity: 1; transform: none; }
+    [data-reveal] { transition: none; }
+    .uims-hero__copy > *, .uims-hero__panel, .dropdown-menu.show, .uims-nav-link.active::before { animation: none; }
+}

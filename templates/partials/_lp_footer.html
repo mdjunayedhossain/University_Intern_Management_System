@@ -1,0 +1,53 @@
+{% load static uims_tags %}<footer class="lp lp-close">
+    <div class="lp-wrap">
+        <div class="lp-close__top{% if not show_art %} lp-close__top--flat{% endif %}" data-reveal>
+            <div>
+                <h2>Start your internship journey.</h2>
+                <p>Create a free student account, find an internship and keep every step in one place.</p>
+            </div>
+            <div class="lp-close__cta">
+                {% if request.user.is_authenticated %}
+                    <a class="lp-btn lp-btn--accent" href="{% url 'core:dashboard' %}">Open your dashboard {% icon 'chevron' %}</a>
+                {% else %}
+                    <a class="lp-btn lp-btn--accent" href="{% url 'accounts:register' %}">Register {% icon 'chevron' %}</a>
+                    <a class="lp-btn lp-btn--outline-light" href="{% url 'accounts:login' %}">Log in</a>
+                {% endif %}
+            </div>
+        </div>
+        {% if show_art %}
+        <div class="lp-frame lp-close__art" data-reveal aria-hidden="true">
+            <img class="lp-photo" src="{% static 'img/photos/closing-student-green.jpg' %}" alt="A student sitting on a lawn under trees with a laptop" style="object-position:50% 45%" decoding="async" loading="lazy">
+        </div>
+        {% endif %}
+    </div>
+    <div class="lp-foot">
+        <div class="lp-wrap">
+            <div class="lp-foot__grid">
+                <div class="lp-foot__about">
+                    <a class="lp-brand" href="{% url 'core:home' %}"><span class="uims-brand__mark">{{ portal.system_name|slice:':2'|upper }}</span>{{ portal.system_name }}</a>
+                    <p>{{ portal.university_name }} internship management: applications, placements, weekly work, evaluation and certificates.</p>
+                </div>
+                <div class="lp-foot__col"><h4>Platform</h4><ul>
+                    <li><a href="{% url 'core:home' %}#roles">Roles</a></li>
+                    <li><a href="{% url 'core:home' %}#how">How it works</a></li>
+                    <li><a href="{% url 'core:about' %}">About</a></li>
+                    <li><a href="{% url 'core:faq' %}">FAQ</a></li></ul></div>
+                <div class="lp-foot__col"><h4>Access</h4><ul>
+                    {% if request.user.is_authenticated %}<li><a href="{% url 'core:dashboard' %}">Dashboard</a></li>
+                    {% else %}<li><a href="{% url 'accounts:login' %}">Log in</a></li><li><a href="{% url 'accounts:register' %}">Register</a></li>{% endif %}
+                    {% if portal.public_page_enabled %}<li><a href="{% url 'core:public_page' %}">Intern stories</a></li>{% endif %}</ul></div>
+                <div class="lp-foot__col"><h4>Help</h4><ul>
+                    <li><a href="{% url 'core:contact' %}">Contact</a></li>
+                    {% if portal.support_email %}<li><a href="mailto:{{ portal.support_email }}">{{ portal.support_email }}</a></li>{% endif %}</ul></div>
+                <div class="lp-foot__col"><h4>Legal</h4><ul>
+                    <li><a href="{% url 'core:privacy' %}">Privacy</a></li>
+                    <li><a href="{% url 'core:terms' %}">Terms of use</a></li>
+                    <li><a href="{% url 'core:credits' %}">Photo credits</a></li></ul></div>
+            </div>
+            <div class="lp-foot__bar">
+                <span>&copy; {% now "Y" %} {{ portal.university_name }} · {{ portal.system_name }}</span>
+                <a href="#" id="lpTop">Back to top</a>
+            </div>
+        </div>
+    </div>
+</footer>

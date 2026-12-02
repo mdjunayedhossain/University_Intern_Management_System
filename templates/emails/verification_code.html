@@ -1,0 +1,15 @@
+{% extends 'emails/base.html' %}
+{% block content %}
+<p style="margin:0 0 16px 0;">Dear {{ name }},</p>
+<p style="margin:0 0 20px 0;">{{ intro }}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 20px 0;">
+  <tr><td align="center" style="background:#FDF1DC;border:1px solid #F2D5A3;border-radius:10px;padding:20px;">
+    <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#7A3E06;margin-bottom:6px;">Your verification code</div>
+    <div style="font-family:Consolas,'Courier New',monospace;font-size:32px;font-weight:700;letter-spacing:8px;color:#10233A;">{{ code }}</div>
+  </td></tr>
+</table>
+<p style="margin:0 0 12px 0;">This code expires in <strong>{{ minutes }} minutes</strong> and can be used only once.</p>
+<p style="margin:0;padding:12px 14px;background:#F4F6F9;border-left:3px solid #1F3A5F;border-radius:4px;font-size:14px;color:#5A6575;">
+  If you did not request this, you can safely ignore this email; your password will not change. Never share this code with anyone. {{ site.system_name }} staff will never ask you for it.
+</p>
+{% endblock %}

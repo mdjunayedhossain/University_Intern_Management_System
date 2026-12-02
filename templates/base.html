@@ -1,49 +1,180 @@
-{% load static %}<!doctype html>
-<html lang="en">
+{% load static uims_tags %}<!doctype html>
+<html lang="en" data-theme="light" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}UIMS{% endblock %} | University Intern Management System</title>
+    <meta name="theme-color" content="#10233A">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        /* Apply the saved or system theme before first paint (no flash). */
+        (function () { var t; try { t = localStorage.getItem('uims-theme'); } catch (e) {}
+            if (!t) { t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+            document.documentElement.setAttribute('data-theme', t); document.documentElement.setAttribute('data-bs-theme', t); })();
+    </script>
+    <title>{% block title %}{{ portal.system_name }}{% endblock %} | {{ portal.system_name }} · {{ portal.university_name }}</title>
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    <link href="{% asset 'css/style.css' %}" rel="stylesheet">
+    <link href="{% asset 'css/effects.css' %}" rel="stylesheet">
+    {% if app_shell %}<link href="{% asset 'css/dock.css' %}" rel="stylesheet">{% endif %}
     {% block extra_head %}{% endblock %}
 </head>
-<body class="d-flex flex-column min-vh-100">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-uims">
-        <div class="container">
-            <a class="navbar-brand fw-semibold" href="{% url 'core:home' %}">UIMS</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="mainNav">
-                <ul class="navbar-nav ms-auto">
-                    {% block nav_items %}{% endblock %}
-                </ul>
+<body>
+{% include 'partials/_icons.html' %}
+<a class="uims-skip" href="#main">Skip to content</a>
+
+{% if app_shell %}
+<div class="uims-app">
+    <aside class="uims-sidebar" aria-label="Main menu">
+        {% include 'partials/_sidebar_menu.html' %}
+    </aside>
+    <div class="offcanvas offcanvas-start uims-drawer" tabindex="-1" id="uimsDrawer" aria-labelledby="uimsDrawerLabel">
+        <div class="offcanvas-body p-3" id="uimsDrawerLabel">
+            {% include 'partials/_sidebar_menu.html' %}
+        </div>
+    </div>
+    <div class="uims-main">
+        <header class="uims-topbar">
+            <button class="uims-icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#uimsDrawer"
+                    aria-controls="uimsDrawer" aria-label="Open menu">{% icon 'menu' %}</button>
+            <a class="uims-topbar__brand" href="{% url 'core:dashboard' %}"><span class="uims-brand__mark">{{ portal.system_name|slice:':2'|upper }}</span><span class="d-sm-none">{{ current_menu_item.label|default:'UIMS' }}</span></a>
+            <nav aria-label="breadcrumb" class="min-w-0 d-none d-sm-block">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">{{ request.user.get_role_display }}</a></li>
+                    {% block breadcrumb %}{% if current_menu_item and current_menu_item.label != 'Dashboard' %}
+                        <li class="breadcrumb-item active" aria-current="page">{{ current_menu_item.label }}</li>{% endif %}{% endblock %}
+                </ol>
+            </nav>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <button class="uims-icon-btn uims-theme-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Dark mode">
+                    {% icon 'moon' 'uims-icon--moon' %}{% icon 'sun' 'uims-icon--sun' %}</button>
+                <div class="dropdown">
+                    <button class="uims-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                            aria-label="Notifications, {{ unread_notification_count|default:0 }} unread">
+                        {% icon 'bell' %}{% if unread_notification_count %}<span class="uims-count">{{ unread_notification_count }}</span>{% endif %}
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <div class="px-2 py-1 d-flex justify-content-between align-items-center">
+                            <strong class="small">Notifications</strong>
+                            <a class="small" href="{% url 'notifications:list' %}">See all</a>
+                        </div>
+                        {% for n in latest_notifications %}
+                            <a class="dropdown-item uims-notif-item{% if not n.is_read %} unread{% endif %}" href="{% url 'notifications:open' n.pk %}">
+                                <span class="d-block fw-semibold small">{{ n.title }}</span>
+                                <span class="d-block caption text-muted">{{ n.created_at|timesince }} ago</span>
+                            </a>
+                        {% empty %}
+                            <p class="px-2 py-2 mb-0 small text-muted">You have no notifications yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <button class="btn btn-link p-0 text-decoration-none d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        {% avatar request.user %}
+                        <span class="d-none d-md-inline text-ink small fw-medium">{{ request.user.get_full_name|default:request.user.username }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><span class="dropdown-item-text caption text-muted">{{ request.user.get_role_display }}</span></li>
+                        <li><a class="dropdown-item" href="{% url 'profiles:my_profile' %}">My profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'profiles:change_password' %}">Change password</a></li>
+                        <li><a class="dropdown-item" href="{% url 'notifications:list' %}">Notifications</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+                                <button class="dropdown-item" type="submit">Log out</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+        <main id="main" class="uims-content">
+            <div class="container-xxl px-0">
+                {% block page_head %}
+                <div class="uims-page-head">
+                    <div class="min-w-0">
+                        <h1>{% block page_title %}{% endblock %}</h1>
+                        <p>{% block page_subtitle %}{% endblock %}</p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">{% block page_actions %}{% endblock %}</div>
+                </div>
+                {% endblock %}
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+</div>
+{% else %}
+{% block public_nav %}
+<nav class="navbar navbar-expand-lg uims-public-nav navbar-dark">
+    <div class="container">
+        <a class="uims-brand" href="{% url 'core:home' %}"><span class="uims-brand__mark">{{ portal.system_name|slice:':2'|upper }}</span>{{ portal.system_name }}</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <li class="nav-item"><button class="nav-link btn btn-link uims-theme-btn d-inline-flex align-items-center gap-2" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Dark mode">{% icon 'moon' 'uims-icon--moon' %}{% icon 'sun' 'uims-icon--sun' %}<span class="d-lg-none">Theme</span></button></li>
+                {% if portal.public_page_enabled %}<li class="nav-item"><a class="nav-link" href="{% url 'core:public_page' %}">Public Intern Page</a></li>{% endif %}
+                {% if request.user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'core:dashboard' %}">Dashboard</a></li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Log in</a></li>
+                    <li class="nav-item"><a class="btn btn-sm uims-btn-accent ms-lg-2" href="{% url 'accounts:register' %}">Register</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+{% endblock public_nav %}
+<main id="main">
+    {% block public_content %}{% endblock %}
+</main>
+{% block public_footer %}
+<footer class="uims-footer py-3 text-center">
+    {{ portal.university_name }} · {{ portal.system_name }} &copy; {% now "Y" %}{% if portal.support_email %} · <a href="mailto:{{ portal.support_email }}">{{ portal.support_email }}</a>{% endif %}
+</footer>
+{% endblock public_footer %}
+{% endif %}
+
+{% if messages %}
+<div class="uims-toasts" role="status" aria-live="polite">
+    {% for message in messages %}
+        {% with level=message.level_tag %}
+        <div class="uims-toast uims-toast--{{ level|default:'info' }}" data-autohide="{% if level == 'success' or level == 'info' %}true{% else %}false{% endif %}">
+            {% if level == 'error' or level == 'warning' %}{% icon 'alert' %}{% else %}{% icon 'info' %}{% endif %}
+            <span>{{ message }}</span>
+            <button type="button" class="uims-toast__close" aria-label="Dismiss">&times;</button>
+        </div>
+        {% endwith %}
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="modal fade" id="uimsConfirm" tabindex="-1" aria-labelledby="uimsConfirmTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-2">
+            <div class="modal-header border-0">
+                <h2 class="modal-title h5" id="uimsConfirmTitle">Please confirm</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-0"><p class="mb-0" data-confirm-text></p></div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Go back</button>
+                <button type="button" class="btn btn-primary" data-confirm-ok>Confirm</button>
             </div>
         </div>
-    </nav>
+    </div>
+</div>
 
-    <main class="flex-grow-1">
-        {% if messages %}
-            <div class="container mt-3">
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                {% endfor %}
-            </div>
-        {% endif %}
-        {% block content %}{% endblock %}
-    </main>
-
-    <footer class="py-3 border-top text-center text-muted small">
-        University Intern Management System &copy; {% now "Y" %}
-    </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{% static 'js/main.js' %}"></script>
-    {% block extra_js %}{% endblock %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+<script src="{% asset 'js/main.js' %}" defer></script>
+<script src="{% asset 'js/ui.js' %}" defer></script>
+{% if app_shell %}<script src="{% asset 'js/dock.js' %}" defer></script>{% endif %}
+{% block extra_js %}{% endblock %}
 </body>
 </html>

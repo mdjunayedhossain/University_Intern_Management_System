@@ -1,0 +1,5 @@
+{% load uims_tags %}<div class="uims-empty">
+    {% icon icon_name|default:'inbox' %}
+    <p>{{ text }}</p>
+    {% if action_url %}<a class="btn btn-primary btn-sm" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+</div>

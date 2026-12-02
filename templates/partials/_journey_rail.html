@@ -1,0 +1,24 @@
+{% if rail %}{% if compact %}
+<div class="uims-rail uims-rail--compact" role="img" aria-label="{% if rail.fill == 100 %}All {{ rail.stages|length }} stages done{% else %}{{ rail.current_index }} of {{ rail.stages|length }} stages done, next: {{ rail.current_label }}{% endif %}">
+    <div class="uims-rail__track"><div class="uims-rail__fill" style="--rail-fill: {{ rail.fill }}%"></div></div>
+    <div class="uims-rail__text">{% if rail.fill == 100 %}Completed and certified{% else %}{{ rail.current_index }} of {{ rail.stages|length }} done · next: {{ rail.current_label|lower }}{% endif %}{% if rail.on_hold %} · on hold{% endif %}</div>
+</div>
+{% else %}
+<section class="uims-rail uims-rail--full" aria-label="Internship journey">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h2 class="h5 mb-0">Internship journey</h2>
+        <span class="small text-muted">{{ rail.summary }}{% if rail.on_hold %} <span class="uims-pill uims-pill--attention ms-1"><span class="uims-pill__dot"></span>On-hold</span>{% endif %}</span>
+    </div>
+    <div class="uims-rail__track"><div class="uims-rail__fill" style="--rail-fill: {{ rail.fill }}%"></div></div>
+    <ol class="uims-rail__stages" role="list" style="--rail-count: {{ rail.stages|length }}">
+        {% for stage in rail.stages %}
+        <li class="uims-rail__stage is-{{ stage.state }}{% if stage.state == 'current' and rail.on_hold %} is-hold{% endif %}" style="--i: {{ forloop.counter0 }}"{% if stage.state == 'current' %} aria-current="step"{% endif %}>
+            <span class="uims-rail__node" aria-hidden="true"></span>
+            <span class="uims-rail__label">{{ stage.label }}</span>
+            <span class="uims-rail__date">{% if stage.date %}{{ stage.date|date:'d M' }}{% elif stage.state == 'upcoming' %}Upcoming{% endif %}</span>
+            <span class="visually-hidden">{{ stage.state }}</span>
+        </li>
+        {% endfor %}
+    </ol>
+</section>
+{% endif %}{% endif %}

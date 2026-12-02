@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Not found{% endblock %}
+{% block page_head %}{% endblock %}
+{% block content %}{% include 'errors/_error_body.html' with code='404' heading='We could not find that page' text='The page does not exist, or you do not have permission to see it.' %}{% endblock %}
+{% block public_content %}<div class="container py-5">{% include 'errors/_error_body.html' with code='404' heading='We could not find that page' text='The page does not exist, or you do not have permission to see it.' %}</div>{% endblock %}

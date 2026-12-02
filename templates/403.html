@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}No access{% endblock %}
+{% block page_head %}{% endblock %}
+{% block content %}{% include 'errors/_error_body.html' with code='403' heading='You do not have access to this page' text='This page belongs to another role or needs an approved account.' %}{% endblock %}
+{% block public_content %}<div class="container py-5">{% include 'errors/_error_body.html' with code='403' heading='You do not have access to this page' text='This page belongs to another role or needs an approved account.' %}</div>{% endblock %}

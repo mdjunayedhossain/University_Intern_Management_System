@@ -1,0 +1,21 @@
+{% load uims_tags %}<a class="uims-brand" href="{% url 'core:dashboard' %}"><span class="uims-brand__mark">{{ portal.system_name|slice:':2'|upper }}</span><span class="min-w-0"><span class="d-block">{{ portal.system_name }}</span><span class="uims-brand__sub">{{ portal.university_name }}</span></span></a>
+<nav aria-label="Role menu">
+{% for group in menu_groups %}
+    <div class="uims-nav-group">
+        {% if group.name %}<div class="uims-nav-group__label">{{ group.name }}</div>{% endif %}
+        {% for item in group.items %}
+            <a class="uims-nav-link{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>
+                {% icon item.icon %}<span>{{ item.label }}</span>
+                {% if item.icon == 'bell' and unread_notification_count %}<span class="uims-count">{{ unread_notification_count }}</span>{% endif %}
+            </a>
+        {% endfor %}
+    </div>
+{% endfor %}
+</nav>
+{% if current_semester %}
+<div class="uims-sidebar__term">
+    <span class="uims-sidebar__term-label">Current semester</span>
+    <span class="uims-sidebar__term-name">{{ current_semester.name }}</span>
+    <span class="uims-sidebar__term-dates">{{ current_semester.start_date|date:'d M' }} – {{ current_semester.end_date|date:'d M Y' }}</span>
+</div>
+{% endif %}
