@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}{% if internship %}Edit post{% else %}New internship post{% endif %}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'internships:company_posts' %}">Internship Posts</a></li><li class="breadcrumb-item active">{% if internship %}Edit{% else %}New{% endif %}</li>{% endblock %}
+{% block page_title %}{% if internship %}Edit "{{ internship.title }}"{% else %}New internship post{% endif %}{% endblock %}
+{% block page_subtitle %}{% if internship %}Status: {{ internship.get_status_display }}.{% else %}New posts are saved as drafts until you publish them.{% endif %}{% endblock %}
+{% block content %}
+<form method="post" id="postForm" class="uims-card" novalidate>{% csrf_token %}
+    {% if ai_enabled %}
+    <div class="uims-ai-panel mb-4">
+        <div class="uims-ai-panel__head"><strong class="small">Need help writing the description?</strong>{% ai_badge %}</div>
+        <p class="small mb-2">Fill in the title, field, location and duration (and any skills in Requirements), then let AI draft the description and requirements. Check and edit the draft before saving.</p>
+        <button class="btn btn-sm btn-outline-primary" type="button" data-ai-draft="{% url 'internships:api_draft_post' %}" data-ai-source="#postForm" data-ai-flag="#id_text_ai_assisted" data-ai-status="#ai-status">{% icon 'sparkle' %} Draft with AI</button>
+        <span class="small ms-2" id="ai-status" role="status" aria-live="polite"></span>
+    </div>
+    {% endif %}
+    {% include 'partials/_form_fields.html' with form=form %}
+    <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
+        <a class="btn btn-outline-secondary" href="{% url 'internships:company_posts' %}">Cancel</a>
+        <button class="btn btn-outline-primary" type="submit">Save{% if not internship or internship.status == 'DRAFT' %} as draft{% endif %}</button>
+        {% if not internship or internship.status == 'DRAFT' %}<button class="btn btn-primary" type="submit" name="publish" value="1">Save and publish</button>{% endif %}
+    </div>
+</form>
+{% endblock %}

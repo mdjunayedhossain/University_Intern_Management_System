@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Report downloads{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'reports:analytics' %}">Reports &amp; Analytics</a></li><li class="breadcrumb-item active">Downloads</li>{% endblock %}
+{% block page_title %}Report downloads{% endblock %}
+{% block page_subtitle %}Generate a report as PDF or Excel. Files stay available here.{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12 col-lg-4">
+        <form method="post" class="uims-card">{% csrf_token %}
+            <h2 class="uims-card__title mb-3">New report</h2>
+            {% include 'partials/_form_fields.html' with form=form %}
+            <button class="btn btn-primary w-100 mt-3" type="submit">Generate</button>
+        </form>
+    </div>
+    <div class="col-12 col-lg-8">
+        <div class="uims-table-wrap"><div class="table-responsive"><table class="table uims-table">
+            <thead><tr><th>Report</th><th>Format</th><th class="d-none d-md-table-cell">Generated</th><th class="d-none d-md-table-cell">Rows</th><th></th></tr></thead>
+            <tbody>{% for r in reports %}
+                <tr><td>{{ r.get_report_type_display }}</td><td>{{ r.get_file_format_display }}</td>
+                    <td class="d-none d-md-table-cell small">{{ r.generated_at|date:'d M Y, H:i' }} · {{ r.generated_by.get_full_name|default:'—' }}</td>
+                    <td class="d-none d-md-table-cell mono">{{ r.parameters.rows|default:0 }}</td>
+                    <td class="text-end">{% if r.file %}<a class="btn btn-sm btn-outline-primary" href="{% file_url 'report' r %}">{% icon 'download' %} Download</a>{% endif %}</td></tr>
+            {% empty %}<tr><td colspan="5">{% include 'partials/_empty.html' with text='No reports generated yet.' icon_name='chart' %}</td></tr>{% endfor %}</tbody>
+        </table></div></div>
+        {% include 'partials/_pagination.html' %}
+    </div>
+</div>
+{% endblock %}

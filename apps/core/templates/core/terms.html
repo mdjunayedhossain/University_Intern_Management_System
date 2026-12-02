@@ -1,0 +1,31 @@
+{% extends 'core/public_base.html' %}{% load uims_tags %}
+{% block title %}Terms of use{% endblock %}
+{% block lp_body %}
+{% include 'core/_lp_pagehero.html' with eyebrow='Legal' title='Terms of use' lead='The ground rules for using the internship system.' %}
+<section class="lp-section lp-section--flow">
+    <div class="lp-wrap lp-prose" data-reveal>
+        <p class="lp-draft">Draft text. The university should review and approve this page before relying on it.</p>
+        <h2>Accounts</h2>
+        <ul>
+            <li>Register with your own details. An account works only after the university admin approves it.</li>
+            <li>Keep your password private and tell us if you think someone else used your account.</li>
+        </ul>
+        <h2>Your work</h2>
+        <ul>
+            <li>Submit only work that is your own, and only files you are allowed to share.</li>
+            <li>Respect the file size limit set by the admin.</li>
+            <li>Once an internship is completed it becomes read-only.</li>
+        </ul>
+        <h2>Companies and supervisors</h2>
+        <ul>
+            <li>Post accurate internship information and give reviews and evaluations honestly.</li>
+            <li>A certificate is issued only after the company's final evaluation.</li>
+        </ul>
+        <h2>Public stories</h2>
+        <p>A student chooses whether to publish a story. The admin may hide a story that breaks these terms.</p>
+        <h2>Misuse</h2>
+        <p>Do not use the system to harm it or other people. Important actions are recorded in the audit trail, and the university may act on misuse.</p>
+        <p>See also the <a href="{% url 'core:privacy' %}">Privacy</a> page.</p>
+    </div>
+</section>
+{% endblock %}

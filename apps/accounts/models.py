@@ -1,5 +1,8 @@
 from django.contrib.auth.models import AbstractUser, UserManager
+from django.core.validators import FileExtensionValidator
 from django.db import models
+
+from apps.core.validators import validate_image_file
 
 
 class Department(models.Model):
@@ -52,6 +55,11 @@ class User(AbstractUser):
         'self', on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_users'
     )
     approved_at = models.DateTimeField(null=True, blank=True)
+    avatar = models.FileField(
+        'profile picture', upload_to='avatars/%Y/', blank=True,
+        validators=[FileExtensionValidator(['jpg', 'jpeg', 'png', 'webp']), validate_image_file],
+        help_text='JPG, PNG or WebP, up to 2 MB.',
+    )
 
     REQUIRED_FIELDS = ['email']
 
@@ -82,3 +90,29 @@ class User(AbstractUser):
     @property
     def is_uims_admin(self):
         return self.role == self.Role.ADMIN
+
+
+class VerificationCode(models.Model):
+    """
+    One-time 6-digit code sent by email to prove the user controls their address
+    (forgot password, change password). Only a hash of the code is stored.
+    """
+
+    class Purpose(models.TextChoices):
+        PASSWORD_RESET = 'PASSWORD_RESET', 'Reset a forgotten password'
+        PASSWORD_CHANGE = 'PASSWORD_CHANGE', 'Change password'
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='verification_codes')
+    purpose = models.CharField(max_length=20, choices=Purpose.choices)
+    code_hash = models.CharField(max_length=128)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [models.Index(fields=['user', 'purpose', 'created_at'])]
+
+    def __str__(self):
+        return f'{self.get_purpose_display()} code for {self.user}'

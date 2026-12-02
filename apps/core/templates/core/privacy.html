@@ -1,0 +1,30 @@
+{% extends 'core/public_base.html' %}{% load uims_tags %}
+{% block title %}Privacy{% endblock %}
+{% block lp_body %}
+{% include 'core/_lp_pagehero.html' with eyebrow='Legal' title='Privacy' lead='What the system keeps about you, who can see it, and how to ask questions.' %}
+<section class="lp-section lp-section--flow">
+    <div class="lp-wrap lp-prose" data-reveal>
+        <p class="lp-draft">Draft text. The university should review and approve this page before relying on it.</p>
+        <h2>What is stored</h2>
+        <ul>
+            <li>Your account: name, email, role and department.</li>
+            <li>Your profile: for students, skills and an uploaded CV; for companies, the company details.</li>
+            <li>Your internship records: applications, proposals, weekly work and uploaded files, meetings, extension requests, evaluations, marks, final report and certificate.</li>
+            <li>Notifications sent to you, and an audit trail of important actions in the system.</li>
+        </ul>
+        <h2>Who can see it</h2>
+        <ul>
+            <li>You, your assigned university and company supervisors, and the university admin can see your internship work.</li>
+            <li>A company can see your profile and CV when you apply to it.</li>
+            <li>Uploaded files are never public. Access is checked every time a file is downloaded.</li>
+            <li>The public intern page shows approved companies and the stories students choose to publish. Private details appear only when the student opts in, and the admin can hide a story.</li>
+        </ul>
+        <h2>Emails</h2>
+        <p>The system sends an email for each hand-off, such as an approval, a review or a meeting request. The admin can switch email notifications off; dashboard notifications always stay on.</p>
+        <h2>Contact form</h2>
+        <p>A message sent through the contact page is emailed to the internship office. It is not saved in the system.</p>
+        <h2>Questions or corrections</h2>
+        <p>{% if portal.support_email %}Write to <a href="mailto:{{ portal.support_email }}">{{ portal.support_email }}</a> or use the <a href="{% url 'core:contact' %}">contact page</a>.{% else %}Use the <a href="{% url 'core:contact' %}">contact page</a>.{% endif %}</p>
+    </div>
+</section>
+{% endblock %}

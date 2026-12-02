@@ -1,0 +1,9 @@
+{% comment %}Header for inner public pages. Params: eyebrow, title, lead.{% endcomment %}
+<section class="lp-pagehero">
+    <div class="lp-wrap lp-enter">
+        <nav aria-label="Breadcrumb" class="lp-crumb"><a href="{% url 'core:home' %}">Home</a><span aria-hidden="true">/</span><span aria-current="page">{{ title }}</span></nav>
+        {% if eyebrow %}<p class="lp-eyebrow">{{ eyebrow }}</p>{% endif %}
+        <h1>{{ title }}</h1>
+        {% if lead %}<p class="lp-hero__lead">{{ lead }}</p>{% endif %}
+    </div>
+</section>

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}My story{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'core:public_page' %}">Public Intern Page</a></li><li class="breadcrumb-item active">My story</li>{% endblock %}
+{% block page_title %}My intern story{% endblock %}
+{% block page_subtitle %}Help junior students by sharing your experience. Your email, phone and CGPA are shown only if you allow it on your profile.{% endblock %}
+{% block page_actions %}{% if can_write %}<a class="btn btn-primary" href="{% url 'core:story_create' %}">{% icon 'plus' %} Write a story</a>{% endif %}{% endblock %}
+{% block content %}
+{% if not can_write %}<div class="uims-notice uims-notice--info mb-3">{% icon 'info' %}<span>You can write a story after you are placed at a company.</span></div>{% endif %}
+<div class="row g-3">
+{% for s in stories %}
+    <div class="col-12 col-lg-6"><article class="uims-card h-100">
+        <div class="uims-card__head"><div><h2 class="h5 mb-0">{{ s.title }}</h2><p class="uims-card__sub">{{ s.company }}</p></div>
+            {% if s.is_hidden_by_admin %}{% status_pill 'HIDDEN' 'Hidden by admin' %}{% elif s.is_visible %}{% status_pill 'VISIBLE' 'Public' %}{% else %}{% status_pill 'DRAFT' 'Private' %}{% endif %}</div>
+        <p class="small text-pre">{{ s.experience_text|truncatechars:300 }}</p>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'core:story_edit' s.pk %}">Edit</a>
+    </article></div>
+{% empty %}
+    <div class="col-12"><div class="uims-card">{% include 'partials/_empty.html' with text='You have not written a story yet.' icon_name='globe' %}</div></div>
+{% endfor %}
+</div>
+{% endblock %}

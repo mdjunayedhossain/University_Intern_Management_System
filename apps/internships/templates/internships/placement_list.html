@@ -1,0 +1,41 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Placements{% endblock %}
+{% block page_title %}Placements{% endblock %}
+{% block page_subtitle %}Every student internship. Put a placement on hold, resume it or terminate it with a reason.{% endblock %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'internships:history' %}">History</a>{% endblock %}
+{% block content %}
+<form method="get" class="uims-filters"><div class="row g-2">
+    <div class="col-6 col-md-3"><label class="visually-hidden" for="ps">Status</label><select class="form-select" id="ps" name="status"><option value="">All statuses</option>
+        {% for v, l in statuses %}<option value="{{ v }}"{% if status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-5"><label class="visually-hidden" for="pq">Search</label><input class="form-control" id="pq" name="q" value="{{ q }}" placeholder="Student, ID or company"></div>
+    <div class="col-12 col-md-2"><button class="btn btn-primary btn-sm w-100" type="submit">Filter</button></div>
+</div></form>
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table">
+    <thead><tr><th>Student</th><th class="d-none d-md-table-cell">Company</th><th class="d-none d-lg-table-cell">Period</th><th>Status</th><th>Change status</th></tr></thead>
+    <tbody>
+    {% for p in placements %}
+        <tr>
+            <td><a class="fw-medium" href="{% url 'profiles:student_detail' p.student.pk %}">{{ p.student.user.get_full_name }}</a><div class="caption text-muted mono">{{ p.student.student_id }}</div></td>
+            <td class="d-none d-md-table-cell small">{{ p.internship.company }}<div class="caption text-muted">{{ p.internship.title }}</div></td>
+            <td class="d-none d-lg-table-cell small tabular">{{ p.start_date|date:'d M Y' }} – {{ p.end_date|date:'d M Y' }}</td>
+            <td>{% status_pill p.status p.get_status_display %}</td>
+            <td>{% if p.status == 'ACTIVE' or p.status == 'ON_HOLD' %}
+                <form method="post" action="{% url 'internships:placement_status' p.pk %}" class="d-flex flex-wrap gap-1" style="min-width:260px">{% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <label class="visually-hidden" for="st-{{ p.pk }}">New status</label>
+                    <select class="form-select form-select-sm w-auto" id="st-{{ p.pk }}" name="status">
+                        {% if p.status == 'ACTIVE' %}<option value="ON_HOLD">On-hold</option>{% else %}<option value="ACTIVE">Active</option>{% endif %}
+                        <option value="TERMINATED">Terminated</option></select>
+                    <label class="visually-hidden" for="rs-{{ p.pk }}">Reason</label>
+                    <input class="form-control form-control-sm" style="max-width:160px" id="rs-{{ p.pk }}" name="reason" placeholder="Reason">
+                    <button class="btn btn-sm btn-outline-primary" type="submit" data-confirm="Change the status of this placement? The student is notified.">Apply</button>
+                </form>{% else %}<span class="small text-muted">Read-only</span>{% endif %}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="5">{% include 'partials/_empty.html' with text='No placements yet.' icon_name='briefcase' %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% include 'partials/_pagination.html' %}
+{% endblock %}

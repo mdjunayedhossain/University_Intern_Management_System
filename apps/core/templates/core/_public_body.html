@@ -1,0 +1,53 @@
+{% load uims_tags %}
+{% if not in_app %}
+<section class="uims-hero uims-hero--compact">
+    <div class="container position-relative py-5">
+        <p class="uims-eyebrow">Public intern page</p>
+        <h1>Learn from interns who went before you.</h1>
+        <p class="lead mb-0">Companies that host our students and real experiences from senior interns.</p>
+    </div>
+</section>
+{% endif %}
+<div class="{% if not in_app %}container py-4{% endif %}">
+    <form method="get" class="uims-filters"><div class="row g-2">
+        <div class="col-8 col-md-6"><label class="visually-hidden" for="pq">Search</label><input class="form-control" id="pq" name="q" value="{{ q }}" placeholder="Search by company or field"></div>
+        <div class="col-4 col-md-2"><button class="btn btn-primary btn-sm w-100" type="submit">Search</button></div>
+        {% if q %}<div class="col-12 col-md-2 d-flex align-items-center"><a class="small" href="{% url 'core:public_page' %}">Clear</a></div>{% endif %}
+    </div></form>
+    <section class="mb-5">
+        <h2 class="h4 mb-3">Companies</h2>
+        <div class="row g-3">
+        {% for c in companies %}
+            <div class="col-12 col-sm-6 col-lg-4" data-reveal style="--i: {{ forloop.counter0 }}">
+                <article class="uims-card uims-card--link h-100">
+                    <div class="d-flex align-items-center gap-3 mb-2"><span class="uims-avatar" aria-hidden="true">{{ c.name|first|upper }}</span><div class="min-w-0"><h3 class="h6 mb-0">{{ c.name }}</h3><span class="caption text-muted">{{ c.industry|default:'Industry not listed' }}</span></div></div>
+                    <p class="small text-muted mb-2">{{ c.description|truncatechars:140 }}</p>
+                    <p class="caption mb-0"><strong class="mono">{{ c.interns }}</strong> intern{{ c.interns|pluralize }} hosted · <strong class="mono">{{ c.open_posts }}</strong> open post{{ c.open_posts|pluralize }}</p>
+                </article>
+            </div>
+        {% empty %}
+            <div class="col-12"><div class="uims-card">{% include 'partials/_empty.html' with text='No companies to show yet.' icon_name='building' %}</div></div>
+        {% endfor %}
+        </div>
+    </section>
+    <section class="mb-4">
+        <h2 class="h4 mb-3">Intern experiences</h2>
+        <div class="row g-3">
+        {% for s in stories %}
+            <div class="col-12 col-lg-6" data-reveal>
+                <article class="uims-card h-100 uims-story">
+                    <p class="caption text-muted mb-1">{{ s.company }}{% if s.field %} · {{ s.field }}{% endif %}</p>
+                    <h3 class="h5">{{ s.title }}</h3>
+                    <p class="small text-pre">{{ s.text|truncatechars:600 }}</p>
+                    <footer class="d-flex flex-wrap align-items-center gap-2 mt-auto pt-2 border-top">
+                        <strong class="small">{{ s.name }}</strong><span class="caption text-muted">{{ s.department }} · {{ s.published_at|date:'M Y' }}</span>
+                        {% if s.email %}<span class="caption ms-auto">{{ s.email }}{% if s.phone %} · {{ s.phone }}{% endif %}{% if s.cgpa %} · CGPA <span class="mono">{{ s.cgpa }}</span>{% endif %}</span>{% endif %}
+                    </footer>
+                </article>
+            </div>
+        {% empty %}
+            <div class="col-12"><div class="uims-card">{% include 'partials/_empty.html' with text='No intern stories have been shared yet.' icon_name='globe' %}</div></div>
+        {% endfor %}
+        </div>
+    </section>
+</div>

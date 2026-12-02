@@ -1,0 +1,49 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}{{ meeting.title }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'meetings:meeting_list' %}">Meetings</a></li><li class="breadcrumb-item active">{{ meeting.title }}</li>{% endblock %}
+{% block page_title %}{{ meeting.title }}{% endblock %}
+{% block page_subtitle %}{{ meeting.scheduled_at|date:'l d M Y, H:i' }} · {{ meeting.duration_minutes }} minutes{% endblock %}
+{% block page_actions %}{% status_pill meeting.status meeting.get_status_display %}
+{% if meeting.join_link and meeting.status != 'CANCELLED' and meeting.status != 'COMPLETED' %}<a class="btn uims-btn-accent" href="{{ meeting.join_link }}" target="_blank" rel="noopener noreferrer">{% icon 'video' %} Join on {{ meeting.get_platform_display }}</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <section class="uims-card">
+            <dl class="uims-dl">
+                <dt>Student</dt><dd>{{ meeting.student.user.get_full_name }}</dd>
+                <dt>Organizer</dt><dd>{{ meeting.organizer.get_full_name }} ({{ meeting.organizer.get_role_display }})</dd>
+                <dt>Platform</dt><dd>{{ meeting.get_platform_display }}</dd>
+                <dt>Link</dt><dd class="text-break">{% if meeting.join_link %}<a href="{{ meeting.join_link }}" target="_blank" rel="noopener noreferrer">{{ meeting.join_link }}</a>{% else %}—{% endif %}</dd>
+                <dt>Agenda</dt><dd class="text-pre">{{ meeting.agenda|default:'—' }}</dd>
+                {% if meeting.student_note %}<dt>Student's note</dt><dd class="text-pre">{{ meeting.student_note }}</dd>{% endif %}
+            </dl>
+        </section>
+    </div>
+    <div class="col-12 col-lg-5">
+        {% if is_student and meeting.status == 'PROPOSED' %}
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">Does this time work for you?</h2>
+            <form method="post" action="{% url 'meetings:meeting_action' meeting.pk 'accept' %}" class="mb-3">{% csrf_token %}<button class="btn btn-success w-100" type="submit">Accept time</button></form>
+            <form method="post" action="{% url 'meetings:meeting_action' meeting.pk 'new-time' %}">{% csrf_token %}
+                <label class="form-label" for="note">Ask for a new time</label>
+                <textarea class="form-control" id="note" name="note" rows="3" placeholder="Which days and times suit you?" required></textarea>
+                <button class="btn btn-outline-primary w-100 mt-2" type="submit">Ask for a new time</button>
+            </form>
+        </section>
+        {% elif is_organizer and meeting.status != 'COMPLETED' and meeting.status != 'CANCELLED' %}
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">Manage meeting</h2>
+            {% if meeting.status == 'RESCHEDULE_REQUESTED' %}<div class="uims-notice uims-notice--warn mb-3">{% icon 'alert' %}<span>The student asked for a new time.</span></div>{% endif %}
+            <form method="post" action="{% url 'meetings:meeting_action' meeting.pk 'reschedule' %}" class="mb-3">{% csrf_token %}
+                {% include 'partials/_form_fields.html' with form=reschedule_form %}
+                <button class="btn btn-primary w-100 mt-3" type="submit">Send new time</button>
+            </form>
+            <div class="d-flex gap-2">
+                {% if meeting.status == 'CONFIRMED' %}<form method="post" action="{% url 'meetings:meeting_action' meeting.pk 'complete' %}" class="flex-fill">{% csrf_token %}<button class="btn btn-outline-secondary w-100" type="submit">Mark completed</button></form>{% endif %}
+                <form method="post" action="{% url 'meetings:meeting_action' meeting.pk 'cancel' %}" class="flex-fill">{% csrf_token %}<button class="btn btn-outline-danger w-100" type="submit" data-confirm="Cancel this meeting? The student is notified and it is removed from both calendars.">Cancel meeting</button></form>
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

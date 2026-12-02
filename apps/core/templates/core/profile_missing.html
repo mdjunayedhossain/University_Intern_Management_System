@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Profile missing{% endblock %}
+{% block page_head %}{% endblock %}
+{% block content %}
+<div class="uims-card text-center mx-auto py-5 px-4" style="max-width:560px">
+    <span class="uims-avatar mb-3">{% icon 'alert' %}</span>
+    <h1 class="h3">Your {{ request.user.get_role_display }} profile is not set up</h1>
+    <p class="text-muted mb-0">Your account exists, but its role profile is missing. Please ask the university admin to fix your account (Users → your account → Change role).</p>
+</div>
+{% endblock %}

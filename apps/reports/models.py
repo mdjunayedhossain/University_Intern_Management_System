@@ -13,7 +13,9 @@ class Report(models.Model):
         PDF = 'PDF', 'PDF'
         EXCEL = 'EXCEL', 'Excel'
 
-    generated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='reports')
+    generated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='reports'
+    )
     report_type = models.CharField(max_length=25, choices=ReportType.choices)
     file_format = models.CharField(max_length=5, choices=FileFormat.choices)
     parameters = models.JSONField(default=dict, blank=True)
@@ -25,6 +27,11 @@ class Report(models.Model):
 
     def __str__(self):
         return f'{self.get_report_type_display()} ({self.file_format})'
+
+
+def action_label(code):
+    words = (code or '').replace('_', ' ').strip().lower()
+    return (words[:1].upper() + words[1:]).replace(' ai ', ' AI ') if words else ''
 
 
 class AuditEvent(models.Model):
@@ -50,6 +57,11 @@ class AuditEvent(models.Model):
 
     def __str__(self):
         return f'{self.created_at:%Y-%m-%d %H:%M} {self.action} {self.object_type}#{self.object_id}'
+
+    @property
+    def action_label(self):
+        """Readable form of the action code: ACCOUNT_APPROVED -> 'Account approved'."""
+        return action_label(self.action)
 
     def save(self, *args, **kwargs):
         if self.pk and not self._state.adding:
@@ -81,3 +93,7 @@ class BackupJob(models.Model):
 
     def __str__(self):
         return f'Backup {self.started_at:%Y-%m-%d %H:%M} ({self.status})'
+
+    @property
+    def file_name(self):
+        return self.storage_path.replace('\\', '/').rsplit('/', 1)[-1]

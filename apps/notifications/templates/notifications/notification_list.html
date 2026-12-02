@@ -1,0 +1,46 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block page_subtitle %}All alerts and messages about your internship work.{% endblock %}
+{% block page_actions %}{% if unread_notification_count %}
+<form method="post" action="{% url 'notifications:mark_all' %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">Mark all as read</button></form>{% endif %}{% endblock %}
+{% block content %}
+<form method="get" class="uims-filters">
+    <div class="row g-2 align-items-center">
+        <div class="col-6 col-md-3"><label class="visually-hidden" for="f-state">Read state</label>
+            <select class="form-select" name="state" id="f-state">
+                <option value="">All</option>
+                <option value="unread"{% if state == 'unread' %} selected{% endif %}>Unread</option>
+                <option value="read"{% if state == 'read' %} selected{% endif %}>Read</option>
+            </select></div>
+        <div class="col-6 col-md-3"><label class="visually-hidden" for="f-type">Type</label>
+            <select class="form-select" name="type" id="f-type">
+                <option value="">All types</option>
+                {% for value, label in types %}<option value="{{ value }}"{% if event_type == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select></div>
+        <div class="col-12 col-md-3 d-flex gap-2"><button class="btn btn-primary btn-sm" type="submit">Filter</button>
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'notifications:list' %}">Clear</a></div>
+    </div>
+</form>
+<div class="uims-card">
+    <ul class="uims-list">
+    {% for n in items %}
+        <li>
+            <div class="min-w-0">
+                <a class="fw-semibold{% if n.is_read %} text-ink{% endif %}" href="{% url 'notifications:open' n.pk %}">{{ n.title }}</a>
+                {% if not n.is_read %}<span class="uims-pill uims-pill--progress ms-1"><span class="uims-pill__dot"></span>New</span>{% endif %}
+                <div class="small text-muted">{{ n.message }}</div>
+                <div class="caption text-muted">{{ n.get_event_type_display }} · {{ n.created_at|date:'d M Y, H:i' }}</div>
+            </div>
+            {% if not n.is_read %}
+            <form method="post" action="{% url 'notifications:mark_read' n.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="btn btn-sm btn-outline-secondary" type="submit">Mark read</button></form>
+            {% endif %}
+        </li>
+    {% empty %}
+        <li class="d-block">{% include 'partials/_empty.html' with text='No notifications here yet.' icon_name='bell' %}</li>
+    {% endfor %}
+    </ul>
+</div>
+{% include 'partials/_pagination.html' %}
+{% endblock %}

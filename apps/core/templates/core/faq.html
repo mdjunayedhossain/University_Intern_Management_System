@@ -1,0 +1,26 @@
+{% extends 'core/public_base.html' %}{% load uims_tags %}
+{% block title %}FAQ{% endblock %}
+{% block lp_body %}
+{% include 'core/_lp_pagehero.html' with eyebrow='Help' title='Frequently asked questions' lead='Short answers about accounts, applying, weekly work and privacy.' %}
+<section class="lp-section lp-section--flow" aria-label="Questions and answers">
+    <div class="lp-wrap">
+        <nav class="lp-chips" aria-label="Topics">
+            {% for group, items in groups %}<a href="#faq-{{ forloop.counter }}">{{ group }}</a>{% endfor %}
+        </nav>
+        {% for group, items in groups %}
+        <div class="lp-grid lp-faq-group" id="faq-{{ forloop.counter }}" data-reveal>
+            <div class="lp-faq-head"><h2 class="lp-h3">{{ group }}</h2></div>
+            <div class="lp-faq-list lp-faq">
+                {% for q, a in items %}
+                <details><summary>{{ q }}<svg class="uims-icon" aria-hidden="true"><use href="#i-plus"></use></svg></summary><p>{{ a }}</p></details>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+        <div class="lp-card lp-more" data-reveal>
+            <div><h2 class="lp-h3" style="margin:0">Did not find your answer?</h2><p style="margin:.375rem 0 0">Send us a message and we will reply by email.</p></div>
+            <a class="lp-btn lp-btn--primary" href="{% url 'core:contact' %}">Contact us {% icon 'chevron' %}</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

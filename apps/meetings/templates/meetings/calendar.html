@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% load static uims_tags %}
+{% block title %}Calendar{% endblock %}
+{% block page_title %}Calendar{% endblock %}
+{% block page_subtitle %}Your meetings and task deadlines. Click an event to open it.{% endblock %}
+{% block page_actions %}{% if not request.user.is_uims_admin %}<a class="btn btn-outline-secondary" href="{% url 'meetings:meeting_list' %}">Meetings &amp; requests</a>{% endif %}
+{% if request.user.is_student %}<a class="btn btn-primary" href="{% url 'meetings:request_create' %}">{% icon 'plus' %} Request meeting</a>
+{% elif request.user.is_university_supervisor or request.user.is_company_supervisor %}<a class="btn btn-primary" href="{% url 'meetings:schedule' %}">{% icon 'plus' %} Schedule meeting</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="uims-card" id="calendar" data-feed="{% url 'meetings:api_events' %}">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-outline-secondary" type="button" data-cal="prev" aria-label="Previous month">&larr;</button>
+            <button class="btn btn-sm btn-outline-secondary" type="button" data-cal="today">Today</button>
+            <button class="btn btn-sm btn-outline-secondary" type="button" data-cal="next" aria-label="Next month">&rarr;</button>
+            <h2 class="h5 mb-0 ms-2" data-cal-title aria-live="polite"></h2>
+        </div>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Calendar view">
+            <button class="btn btn-outline-secondary" type="button" data-view="month">Month</button>
+            <button class="btn btn-outline-secondary" type="button" data-view="list">List</button>
+        </div>
+    </div>
+    <div data-cal-body>
+        <div class="uims-skeleton" style="height:28px"></div><div class="uims-skeleton" style="height:320px"></div>
+    </div>
+    <div class="d-flex gap-3 mt-3 caption text-muted"><span><span class="uims-cal__event d-inline-block">Meeting</span></span><span><span class="uims-cal__event uims-cal__event--deadline d-inline-block">Deadline</span></span></div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% asset 'js/calendar.js' %}" defer></script>{% endblock %}

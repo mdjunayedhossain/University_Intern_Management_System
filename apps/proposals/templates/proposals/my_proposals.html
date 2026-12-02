@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}My proposal{% endblock %}
+{% block page_title %}Project proposal{% endblock %}
+{% block page_subtitle %}{% if supervisor %}Reviewed by {{ supervisor.user.get_full_name }}.{% else %}No university supervisor assigned yet.{% endif %}{% endblock %}
+{% block page_actions %}
+{% if latest and latest.status == 'REVISION' and not latest.next_version %}<a class="btn btn-primary" href="{% url 'proposals:proposal_revise' latest.pk %}">{% icon 'edit' %} Submit revised proposal</a>
+{% elif not block_reason %}<a class="btn btn-primary" href="{% url 'proposals:proposal_create' %}">{% icon 'plus' %} Submit proposal</a>{% endif %}
+{% endblock %}
+{% block content %}
+{% if block_reason and not latest %}<div class="uims-notice uims-notice--info mb-3">{% icon 'info' %}<span>{{ block_reason }}</span></div>{% endif %}
+{% if latest %}
+<section class="uims-card mb-4">
+    <div class="uims-card__head">
+        <div><p class="small text-muted mb-1">Current proposal · version {{ latest.version }}</p><h2 class="h4 mb-0"><a href="{% url 'proposals:proposal_detail' latest.pk %}">{{ latest.title }}</a></h2></div>
+        {% status_pill latest.status latest.get_status_display %}
+    </div>
+    {% with review=latest.reviews.first %}{% if review %}
+    <div class="uims-notice {% if latest.status == 'APPROVED' %}uims-notice--info{% elif latest.status == 'REVISION' %}uims-notice--warn{% else %}uims-notice--danger{% endif %}">
+        {% icon 'info' %}<span><strong>{{ review.reviewer.get_full_name }}</strong> ({{ review.reviewed_at|date:'d M Y' }}): {{ review.comments|default:'No comment.' }}</span>
+    </div>{% else %}<p class="small text-muted mb-0">Waiting for your supervisor's decision.</p>{% endif %}{% endwith %}
+</section>
+{% endif %}
+<section class="uims-card">
+    <h2 class="uims-card__title mb-3">All versions</h2>
+    <ul class="uims-list">
+    {% for p in proposals %}
+        <li><span><a href="{% url 'proposals:proposal_detail' p.pk %}">{{ p.title }}</a><span class="d-block caption text-muted">Version {{ p.version }} · submitted {{ p.submitted_at|date:'d M Y, H:i' }}</span></span>{% status_pill p.status p.get_status_display %}</li>
+    {% empty %}<li class="d-block">{% include 'partials/_empty.html' with text='You have not submitted a proposal yet.' icon_name='file' %}</li>{% endfor %}
+    </ul>
+</section>
+{% endblock %}

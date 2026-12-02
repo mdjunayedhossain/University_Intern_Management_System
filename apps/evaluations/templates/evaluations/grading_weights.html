@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Grading weights{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'core:semester_list' %}">Semester &amp; Grading</a></li><li class="breadcrumb-item active">{{ semester }}</li>{% endblock %}
+{% block page_title %}Grading weights · {{ semester }}{% endblock %}
+{% block page_subtitle %}Final marks = University Supervisor + Company Supervisor + Final Report/Presentation, weighted. The total must be 100%.{% endblock %}
+{% block content %}
+<form method="post" class="uims-card" style="max-width:640px" novalidate>{% csrf_token %}
+    {% include 'partials/_form_fields.html' with form=form %}
+    <div class="mt-4">
+        <div class="d-flex justify-content-between small mb-1"><span>Total</span><strong class="mono" data-weight-total aria-live="polite"></strong></div>
+        <div class="uims-progress"><div class="uims-progress__bar" data-weight-bar style="width:0%"></div></div>
+    </div>
+    {% if has_weights %}<p class="caption text-muted mt-3 mb-0">Weights cannot change after marks are entered for this semester.</p>{% endif %}
+    <div class="d-flex justify-content-end gap-2 mt-4"><a class="btn btn-outline-secondary" href="{% url 'core:semester_list' %}">Cancel</a><button class="btn btn-primary" type="submit">Save weights</button></div>
+</form>
+{% endblock %}

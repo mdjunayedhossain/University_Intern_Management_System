@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Extension{% endblock %}
+{% block page_title %}Internship extension{% endblock %}
+{% block page_subtitle %}{% if placement %}Your internship ends on {{ placement.end_date|date:'d M Y' }}.{% else %}You need an ongoing internship to request an extension.{% endif %}{% endblock %}
+{% block page_actions %}{% if can_request %}<a class="btn btn-primary" href="{% url 'extensions:extension_create' %}">{% icon 'plus' %} Request extension</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="uims-notice uims-notice--info mb-4">{% icon 'info' %}<span>An extension needs an opinion from your university supervisor and your company supervisor, then the admin's final approval.</span></div>
+{% for item in items %}
+<article class="uims-card mb-3">
+    <div class="uims-card__head">
+        <div><h2 class="h5 mb-0"><a href="{% url 'extensions:extension_detail' item.req.pk %}">Extend to {{ item.req.new_end_date|date:'d M Y' }}</a></h2>
+            <p class="uims-card__sub">Requested {{ item.req.requested_at|date:'d M Y' }} · current end {{ item.req.current_end_date|date:'d M Y' }}</p></div>
+        {% status_pill item.req.status item.req.get_status_display %}
+    </div>
+    {% include 'extensions/_tracker.html' with steps=item.steps %}
+</article>
+{% empty %}
+<div class="uims-card">{% include 'partials/_empty.html' with text='You have not requested an extension.' icon_name='clock' %}</div>
+{% endfor %}
+{% endblock %}

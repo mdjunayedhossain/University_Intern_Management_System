@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% comment %}Shared frame for the public site: landing-style nav, page body (in a .lp wrapper), landing-style footer.
+Child pages fill {% block lp_body %}. Set show_art=True (home only) to draw the campus illustration in the footer.{% endcomment %}
+{% block extra_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="{% asset 'css/landing.css' %}" rel="stylesheet">
+{% endblock %}
+{% block public_nav %}{% include 'partials/_lp_nav.html' %}{% endblock public_nav %}
+{% block public_content %}<div class="lp">{% block lp_body %}{% endblock %}</div>{% endblock %}
+{% block public_footer %}{% include 'partials/_lp_footer.html' with show_art=show_art %}{% block lp_after %}{% endblock %}{% endblock public_footer %}
+{% block extra_js %}<script src="{% asset 'js/landing.js' %}" defer></script>{% endblock %}

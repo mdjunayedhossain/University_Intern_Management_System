@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Internship history{% endblock %}
+{% block page_title %}Internship history{% endblock %}
+{% block page_subtitle %}Closed internships and past interns. These records are read-only.{% endblock %}
+{% block content %}
+<form method="get" class="uims-filters"><div class="row g-2">
+    <div class="col-8 col-md-6"><label class="visually-hidden" for="hq">Search</label><input class="form-control" id="hq" name="q" value="{{ q }}" placeholder="Intern, internship or company"></div>
+    <div class="col-4 col-md-2"><button class="btn btn-primary btn-sm w-100" type="submit">Search</button></div>
+</div></form>
+<section class="uims-section">
+    <h2 class="h5 mb-3">Past interns</h2>
+    <div class="uims-table-wrap"><div class="table-responsive">
+    <table class="table uims-table">
+        <thead><tr><th>Intern</th><th>Internship</th><th class="d-none d-md-table-cell">Period</th><th>Result</th><th>Certificate</th></tr></thead>
+        <tbody>
+        {% for p in placements %}
+            <tr>
+                <td>{{ p.student.user.get_full_name }}<div class="caption text-muted mono">{{ p.student.student_id }}</div></td>
+                <td class="small">{{ p.internship.title }}{% if request.user.is_uims_admin %}<div class="caption text-muted">{{ p.internship.company }}</div>{% endif %}</td>
+                <td class="d-none d-md-table-cell small tabular">{{ p.start_date|date:'d M Y' }} – {{ p.end_date|date:'d M Y' }}</td>
+                <td>{% if p.final_grade %}<span class="tabular">{{ p.final_grade.total_percentage }}%</span> {% status_pill p.final_grade.grade_level p.final_grade.grade_level %}{% else %}{% status_pill p.status p.get_status_display %}{% endif %}</td>
+                <td>{% if p.certificate and p.certificate.pdf_file %}<a class="small" href="{% file_url 'certificate' p.certificate %}">{% icon 'download' %} <span class="mono">{{ p.certificate.certificate_no }}</span></a>{% else %}<span class="text-muted small">—</span>{% endif %}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">{% include 'partials/_empty.html' with text='No completed internships yet.' icon_name='archive' %}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div></div>
+    {% include 'partials/_pagination.html' %}
+</section>
+<section class="uims-section">
+    <h2 class="h5 mb-3">Closed posts</h2>
+    <div class="uims-card"><ul class="uims-list small">
+        {% for c in closed_posts %}<li><a href="{% url 'internships:internship_detail' c.pk %}">{{ c.title }}</a><span class="text-muted">{{ c.company }} · {{ c.updated_at|date:'d M Y' }}</span></li>
+        {% empty %}<li class="text-muted">No closed posts.</li>{% endfor %}
+    </ul></div>
+</section>
+{% endblock %}

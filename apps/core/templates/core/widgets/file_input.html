@@ -1,0 +1,5 @@
+{% if widget.is_initial %}<div class="uims-file-current">
+    <span class="uims-file-current__name">Current file: <strong>{{ widget.filename }}</strong></span>
+    {% if not widget.required %}<span class="form-check m-0"><input type="checkbox" class="form-check-input" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"{% if widget.attrs.disabled %} disabled{% endif %}><label class="form-check-label small" for="{{ widget.checkbox_id }}">Remove</label></span>{% endif %}
+</div>{% endif %}
+<input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>

@@ -1,0 +1,40 @@
+{% extends 'core/public_base.html' %}{% load uims_tags %}
+{% block title %}About{% endblock %}
+{% block lp_body %}
+{% include 'core/_lp_pagehero.html' with eyebrow=portal.university_name title='About '|add:portal.system_name lead='The internship office in one system: from the first application to the completion certificate.' %}
+<section class="lp-section lp-section--flow" aria-labelledby="about-what">
+    <div class="lp-wrap lp-grid">
+        <div class="lp-faq-head" data-reveal><h2 class="lp-h2" id="about-what">What it does</h2></div>
+        <div class="lp-faq-list" data-reveal style="--i:1">
+            <p class="lp-prose-lead">{{ portal.system_name }} runs university internships from start to finish: account approval, internship posts and applications, project proposals, weekly tasks, meetings, extension requests, evaluations, grading, completion certificates, reports and an audit trail.</p>
+            <p class="lp-prose-lead">It has four roles: <strong>student</strong>, <strong>university supervisor</strong>, <strong>company supervisor</strong> and <strong>university admin</strong>. Each person sees only their own pages and what they need to do next. A public intern page, open without logging in, shows approved companies and the stories students choose to share.</p>
+        </div>
+    </div>
+</section>
+<section class="lp-section lp-section--tint lp-section--flow" id="steps" aria-labelledby="steps-title">
+    <div class="lp-wrap">
+        <div data-reveal><h2 class="lp-h2" id="steps-title" style="max-width:22ch">The order of steps</h2>
+            <p class="lp-lead">Who does what, and when. Every hand-off sends a dashboard notification and an email.</p></div>
+        <ol class="lp-timeline">
+            {% for title, who, text in steps %}
+            <li data-reveal style="--i:{{ forloop.counter0|divisibleby:2|yesno:'0,1' }}">
+                <span class="lp-timeline__n">{{ forloop.counter }}</span>
+                <div><h3>{{ title }}</h3><p class="lp-timeline__who">{{ who }}</p><p>{{ text }}</p></div>
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+</section>
+<section class="lp-section lp-section--flow" aria-labelledby="rules-title">
+    <div class="lp-wrap lp-grid">
+        <div class="lp-faq-head" data-reveal><h2 class="lp-h2" id="rules-title">Rules the system checks</h2></div>
+        <ul class="lp-checks" data-reveal style="--i:1">
+            <li>Nobody can log in before the admin approves the account.</li>
+            <li>A proposal needs an assigned supervisor.</li>
+            <li>Each university supervisor has a student limit.</li>
+            <li>A certificate needs the company's final evaluation.</li>
+            <li>An internship can be completed only when every mark is in, and is read-only afterwards.</li>
+        </ul>
+    </div>
+</section>
+{% endblock %}

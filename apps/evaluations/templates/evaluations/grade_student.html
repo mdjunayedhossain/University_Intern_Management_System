@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Grade {{ placement.student.user.get_full_name }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'evaluations:grading_list' %}">Grading</a></li><li class="breadcrumb-item active">{{ placement.student.user.get_full_name }}</li>{% endblock %}
+{% block page_title %}Grade {{ placement.student.user.get_full_name }}{% endblock %}
+{% block page_subtitle %}{{ placement.internship.title }} at {{ placement.internship.company }}{% endblock %}
+{% block page_actions %}{% status_pill placement.status placement.get_status_display %}
+<a class="btn btn-outline-secondary" href="{% url 'profiles:student_detail' placement.student.pk %}">Progress overview</a>{% endblock %}
+{% block content %}
+{% if not can_edit %}<div class="uims-notice uims-notice--info mb-3">{% icon 'info' %}<span>{% if placement.status == 'COMPLETED' or placement.status == 'TERMINATED' %}This internship is closed; marks are read-only.{% else %}View only.{% endif %}</span></div>{% endif %}
+<section class="mb-4">{% include 'evaluations/_grade_table.html' %}</section>
+{% if can_edit %}
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <form method="post" class="uims-card h-100 d-flex flex-column" novalidate>{% csrf_token %}
+            <input type="hidden" name="component" value="UNIVERSITY_SUPERVISOR">
+            <div class="uims-card__head"><h2 class="uims-card__title">University Supervisor marks</h2><span id="grade-university_supervisor" class="uims-pill" hidden aria-live="polite"></span></div>
+            <p class="uims-card__sub mb-3">Your assessment of the student's work across the internship.</p>
+            {% include 'partials/_form_fields.html' with form=university_form %}
+            <div class="mt-auto pt-3"><button class="btn btn-primary" type="submit">Save marks</button></div>
+        </form>
+    </div>
+    <div class="col-12 col-lg-6">
+        <form method="post" class="uims-card h-100 d-flex flex-column" novalidate>{% csrf_token %}
+            <input type="hidden" name="component" value="FINAL_REPORT">
+            <div class="uims-card__head"><h2 class="uims-card__title">Final report / presentation</h2><span id="grade-final_report" class="uims-pill" hidden aria-live="polite"></span></div>
+            <p class="uims-card__sub mb-3">{% if final_report %}<a href="{% file_url 'final-report' final_report %}">{% icon 'download' %} Report</a>{% if final_report.presentation_file %} · <a href="{% file_url 'presentation' final_report %}">{% icon 'download' %} Presentation</a>{% endif %} · uploaded {{ final_report.submitted_at|date:'d M Y' }}{% else %}The student has not uploaded a final report yet.{% endif %}</p>
+            {% include 'partials/_form_fields.html' with form=report_form %}
+            <div class="mt-auto pt-3"><button class="btn btn-primary" type="submit">Save marks</button></div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% if final_grade and placement.status == 'ACTIVE' and can_edit %}
+<form method="post" action="{% url 'evaluations:complete' placement.pk %}" class="uims-card d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4">{% csrf_token %}
+    <span class="small">All three marks are in. Completing the internship closes its records and moves it to history.</span>
+    <button class="btn btn-success" type="submit" data-confirm="Mark this internship as completed? Its records become read-only and appear in history.">Complete internship</button>
+</form>{% endif %}
+{% endblock %}

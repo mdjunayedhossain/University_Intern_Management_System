@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Extensions{% endblock %}
+{% block page_title %}Extension requests{% endblock %}
+{% block page_subtitle %}Give your opinion; the admin makes the final decision.{% endblock %}
+{% block content %}
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table table-hover">
+    <thead><tr><th>Student</th><th class="d-none d-md-table-cell">New end date</th><th>Your opinion</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for i in items %}
+        <tr><td>{{ i.req.placement.student.user.get_full_name }}<div class="caption text-muted">{{ i.req.requested_at|date:'d M Y' }}</div></td>
+            <td class="d-none d-md-table-cell tabular">{{ i.req.new_end_date|date:'d M Y' }}</td>
+            <td>{% if i.mine %}{% status_pill i.mine.opinion i.mine.get_opinion_display %}{% else %}<span class="small text-muted">Not given</span>{% endif %}</td>
+            <td>{% status_pill i.req.status i.req.get_status_display %}</td>
+            <td class="text-end"><a class="btn btn-sm {% if i.needs_me %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="{% url 'extensions:extension_detail' i.req.pk %}">{% if i.needs_me %}Give opinion{% else %}Open{% endif %}</a></td></tr>
+    {% empty %}
+        <tr><td colspan="5">{% include 'partials/_empty.html' with text='No extension requests from your students.' icon_name='clock' %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}

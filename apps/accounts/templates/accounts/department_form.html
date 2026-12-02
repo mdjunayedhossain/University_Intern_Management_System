@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Edit department{% endblock %}
+{% block page_title %}Edit {{ department.name }}{% endblock %}
+{% block content %}
+<form method="post" class="uims-card" style="max-width:560px">{% csrf_token %}
+    {% include 'partials/_form_fields.html' with form=form %}
+    <div class="d-flex gap-2 mt-3"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-outline-secondary" href="{% url 'accounts:department_list' %}">Cancel</a></div>
+</form>
+{% endblock %}

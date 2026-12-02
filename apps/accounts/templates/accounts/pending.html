@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Waiting for approval{% endblock %}
+{% block public_content %}
+<div class="container py-5" style="max-width:640px">
+    <div class="uims-card p-4 p-md-5 text-center">
+        <span class="uims-avatar mb-3" style="background:var(--uims-marigold);color:var(--uims-navy-900)">{% icon 'clock' %}</span>
+        <h1 class="h3">Registration received</h1>
+        <p class="text-muted">{% if role_label %}Your {{ role_label }} account{% else %}Your account{% endif %} is waiting for approval by the university admin. You will get an email when it is approved, and then you can log in.</p>
+        <p class="small text-muted">Company supervisors also need the company access request to be approved.</p>
+        <a class="btn btn-primary" href="{% url 'accounts:login' %}">Go to log in</a>
+    </div>
+</div>
+{% endblock %}

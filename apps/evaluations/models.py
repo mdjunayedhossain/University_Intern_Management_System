@@ -4,6 +4,8 @@ from django.conf import settings
 from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 
+from apps.core.validators import validate_file_size
+
 PERCENT_VALIDATORS = [MinValueValidator(Decimal('0')), MaxValueValidator(Decimal('100'))]
 
 # BR6: grade levels (lower bound in percent, label).
@@ -50,10 +52,10 @@ class GradingComponent(models.Model):
 
 class FinalReport(models.Model):
     placement = models.OneToOneField('internships.Placement', on_delete=models.CASCADE, related_name='final_report')
-    report_file = models.FileField(upload_to='final_reports/%Y/', validators=[FileExtensionValidator(['pdf', 'doc', 'docx'])])
+    report_file = models.FileField(upload_to='final_reports/%Y/', validators=[FileExtensionValidator(['pdf', 'doc', 'docx']), validate_file_size])
     presentation_file = models.FileField(
         upload_to='final_reports/%Y/', blank=True,
-        validators=[FileExtensionValidator(['pdf', 'ppt', 'pptx'])],
+        validators=[FileExtensionValidator(['pdf', 'ppt', 'pptx']), validate_file_size],
     )
     submitted_at = models.DateTimeField(auto_now_add=True)
 

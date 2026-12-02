@@ -1,0 +1,8 @@
+{% load uims_tags %}{% if announcements %}
+<section class="uims-card">
+    <div class="uims-card__head"><h2 class="uims-card__title">Announcements</h2>{% icon 'megaphone' 'text-muted' %}</div>
+    <ul class="uims-list small">
+        {% for a in announcements %}<li class="d-block"><strong>{{ a.title }}</strong><span class="caption text-muted ms-1">{{ a.published_at|date:'d M Y' }}</span><p class="mb-0 mt-1 text-pre">{{ a.body|truncatechars:260 }}</p></li>{% endfor %}
+    </ul>
+</section>
+{% endif %}

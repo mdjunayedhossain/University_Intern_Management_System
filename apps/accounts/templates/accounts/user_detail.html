@@ -1,0 +1,74 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}{{ target }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'accounts:user_list' %}">Users</a></li><li class="breadcrumb-item active">{{ target }}</li>{% endblock %}
+{% block page_title %}<span class="d-inline-flex align-items-center gap-3">{% avatar target 'lg' %}{{ target.get_full_name|default:target.username }}</span>{% endblock %}
+{% block page_subtitle %}{{ target.get_role_display }} · {{ target.email }}{% endblock %}
+{% block page_actions %}{% if not target.is_active %}{% status_pill 'DEACTIVATED' 'Deleted' %}{% else %}{% status_pill target.approval_status target.get_approval_status_display %}{% endif %}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <section class="uims-card mb-4">
+            <h2 class="uims-card__title mb-3">Account</h2>
+            <dl class="uims-dl">
+                <dt>Username</dt><dd>{{ target.username }}</dd>
+                <dt>Phone</dt><dd>{{ target.phone|default:'—' }}</dd>
+                <dt>Registered</dt><dd>{{ target.date_joined|date:'d M Y, H:i' }}</dd>
+                <dt>Approved</dt><dd>{% if target.approved_at %}{{ target.approved_at|date:'d M Y' }} by {{ target.approved_by }}{% else %}—{% endif %}</dd>
+                {% if target.role == 'STUDENT' and target.student_profile %}{% with p=target.student_profile %}
+                <dt>Student ID</dt><dd class="mono">{{ p.student_id }}</dd>
+                <dt>Department</dt><dd>{{ p.department }}</dd>
+                <dt>Batch</dt><dd>{{ p.batch|default:'—' }}</dd>
+                <dt>Student status</dt><dd>{% status_pill p.status p.get_status_display %}</dd>
+                {% endwith %}{% elif target.role == 'UNIVERSITY_SUPERVISOR' and target.university_supervisor_profile %}{% with p=target.university_supervisor_profile %}
+                <dt>Department</dt><dd>{{ p.department }}</dd>
+                <dt>Designation</dt><dd>{{ p.designation|default:'—' }}</dd>
+                <dt>Students</dt><dd class="tabular">{{ p.active_student_count }} / {{ p.max_students }}</dd>
+                {% endwith %}{% elif target.role == 'COMPANY_SUPERVISOR' and target.company_supervisor_profile %}{% with p=target.company_supervisor_profile %}
+                <dt>Company</dt><dd>{{ p.company }} {% status_pill p.company.access_status p.company.get_access_status_display %}</dd>
+                <dt>Designation</dt><dd>{{ p.designation|default:'—' }}</dd>
+                {% endwith %}{% endif %}
+            </dl>
+            {% if target.role == 'COMPANY_SUPERVISOR' and target.company_supervisor_profile.company.access_status == 'PENDING' %}
+            <div class="uims-notice uims-notice--warn mt-3">{% icon 'alert' %}<span>The company access request is still pending. Review it on <a href="{% url 'profiles:company_requests' %}">Company Requests</a>; the supervisor cannot log in until both are approved.</span></div>
+            {% endif %}
+        </section>
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">History</h2>
+            <ul class="uims-list small">
+                {% for e in history %}
+                <li><span><strong>{{ e.action_label }}</strong> by {{ e.actor|default:'system' }}{% if e.new_value.remark %} — "{{ e.new_value.remark }}"{% endif %}</span><span class="text-muted tabular">{{ e.created_at|date:'d M Y, H:i' }}</span></li>
+                {% empty %}<li class="text-muted">No recorded actions yet.</li>{% endfor %}
+            </ul>
+        </section>
+    </div>
+    <div class="col-12 col-lg-5">
+        {% if target != request.user and target.is_active %}
+        <section class="uims-card mb-4">
+            <h2 class="uims-card__title mb-3">Account actions</h2>
+            <form method="post">{% csrf_token %}
+                {% include 'partials/_form_fields.html' with form=remark_form %}
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    {% if target.approval_status == 'PENDING' %}
+                        <button class="btn btn-success" formaction="{% url 'accounts:user_action' target.pk 'approve' %}" type="submit">Approve</button>
+                        <button class="btn btn-outline-danger" formaction="{% url 'accounts:user_action' target.pk 'reject' %}" type="submit" data-confirm="Reject this registration? The user will not be able to log in.">Reject</button>
+                    {% elif target.approval_status == 'APPROVED' %}
+                        <button class="btn btn-outline-danger" formaction="{% url 'accounts:user_action' target.pk 'suspend' %}" type="submit" data-confirm="Suspend this account? The user is logged out and cannot log in until reactivated.">Suspend</button>
+                    {% elif target.approval_status == 'SUSPENDED' %}
+                        <button class="btn btn-success" formaction="{% url 'accounts:user_action' target.pk 'reactivate' %}" type="submit">Reactivate</button>
+                    {% endif %}
+                    <button class="btn btn-danger ms-auto" formaction="{% url 'accounts:user_action' target.pk 'delete' %}" type="submit" data-confirm="Delete this account? It is deactivated permanently; internship history and the audit trail are kept.">Delete account</button>
+                </div>
+            </form>
+        </section>
+        <section class="uims-card">
+            <h2 class="uims-card__title">Change role</h2>
+            <p class="uims-card__sub mb-3">Only possible while the user has no internship records in the current role.</p>
+            <form method="post" action="{% url 'accounts:user_change_role' target.pk %}">{% csrf_token %}
+                {% include 'partials/_form_fields.html' with form=role_form %}
+                <button class="btn btn-outline-primary mt-3" type="submit" data-confirm="Change the role of {{ target }}? Their current role profile will be replaced.">Change role</button>
+            </form>
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

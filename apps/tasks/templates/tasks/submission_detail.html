@@ -1,0 +1,50 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Submission{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% if request.user.is_student %}{% url 'tasks:student_tasks' %}{% else %}{% url 'tasks:review_queue' %}{% endif %}">Tasks</a></li><li class="breadcrumb-item active">Submission</li>{% endblock %}
+{% block page_title %}{% if submission.task %}{{ submission.task.title }}{% else %}Daily log{% endif %}{% endblock %}
+{% block page_subtitle %}{{ submission.placement.student.user.get_full_name }} · {{ submission.submitted_at|date:'d M Y, H:i' }}{% if submission.task %} · deadline {{ submission.task.deadline|date:'d M Y, H:i' }}{% endif %}{% endblock %}
+{% block page_actions %}{% if submission.task %}{% if submission.is_late %}{% status_pill 'LATE' 'Late' %}{% else %}{% status_pill 'ON TIME' 'On time' %}{% endif %}{% endif %}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <section class="uims-card mb-4">
+            <h2 class="uims-card__title mb-3">Work submitted</h2>
+            <p class="text-pre">{{ submission.description }}</p>
+            {% if submission.file %}<a class="btn btn-sm btn-outline-secondary" href="{% file_url 'submission' submission %}">{% icon 'download' %} Download attached file</a>{% endif %}
+        </section>
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">Reviews</h2>
+            <ul class="uims-list">
+            {% for r in reviews %}
+                <li class="d-block">
+                    <div class="d-flex flex-wrap justify-content-between gap-2"><span><strong class="small">{{ r.reviewer.get_full_name }}</strong> <span class="caption text-muted">{{ r.get_reviewer_kind_display }}</span></span>
+                        <span class="d-flex gap-1">{% if r.rating %}{% status_pill r.rating r.get_rating_display %}{% endif %}{% if r.comments_ai_assisted %}{% ai_badge 'AI-assisted' %}{% endif %}</span></div>
+                    <p class="small text-pre mb-0 mt-1">{{ r.comments|default:'No comment.' }}</p>
+                    <span class="caption text-muted">{{ r.reviewed_at|date:'d M Y, H:i' }}</span>
+                </li>
+            {% empty %}<li class="small text-muted">No reviews yet.</li>{% endfor %}
+            </ul>
+        </section>
+    </div>
+    <div class="col-12 col-lg-5">
+        {% if form and not closed %}
+        <form method="post" action="{% url 'tasks:submission_review' submission.pk %}" class="uims-card mb-4" id="reviewForm">{% csrf_token %}
+            <h2 class="uims-card__title mb-3">{% if my_review %}Update your review{% else %}Your review{% endif %}</h2>
+            <label class="form-label" for="id_rating">Rating{% if reviewer_kind == 'UNIVERSITY' %}<span class="req">*</span>{% endif %}</label>
+            {{ form.rating }}
+            <label class="form-label mt-3" for="id_comments">Comment{% if reviewer_kind == 'COMPANY' %}<span class="req">*</span>{% endif %}</label>
+            {{ form.comments }}
+            {{ form.comments_ai_assisted }}
+            {% if ai_enabled and reviewer_kind == 'COMPANY' %}
+            <div class="mt-2"><button class="btn btn-sm btn-outline-primary" type="button" data-ai-draft="{% url 'tasks:api_draft_comment' submission.pk %}" data-ai-source="#reviewForm" data-ai-flag="#id_comments_ai_assisted" data-ai-status="#ai-status">{% icon 'sparkle' %} Draft comment with AI</button>
+                <span class="small d-block mt-1" id="ai-status" role="status" aria-live="polite"></span></div>
+            {% endif %}
+            <button class="btn btn-primary mt-3" type="submit">Save review</button>
+        </form>
+        {% elif closed %}<div class="uims-notice uims-notice--info mb-4">{% icon 'info' %}<span>This internship is closed. Its records are read-only.</span></div>{% endif %}
+        {% if request.user.is_university_supervisor %}
+        <a class="btn btn-outline-primary w-100" href="{% url 'tasks:placement_summary' submission.placement.pk %}">{% icon 'sparkle' %} AI summary of this student's work</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

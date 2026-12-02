@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}My applications{% endblock %}
+{% block page_title %}My applications{% endblock %}
+{% block page_subtitle %}Live status of every internship you applied for.{% endblock %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'internships:search' %}">{% icon 'search' %} Find internships</a>{% endblock %}
+{% block content %}
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table">
+    <thead><tr><th>Internship</th><th class="d-none d-md-table-cell">Company</th><th class="d-none d-md-table-cell">Applied</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for a in applications %}
+        <tr>
+            <td><a class="fw-medium" href="{% url 'internships:internship_detail' a.internship.pk %}">{{ a.internship.title }}</a><div class="caption text-muted d-md-none">{{ a.internship.company.name }}</div></td>
+            <td class="d-none d-md-table-cell">{{ a.internship.company.name }}</td>
+            <td class="d-none d-md-table-cell small tabular">{{ a.applied_at|date:'d M Y' }}</td>
+            <td>{% status_pill a.status a.get_status_display %}</td>
+            <td class="text-end">{% if a.status == 'APPLIED' or a.status == 'SHORTLISTED' %}
+                <form method="post" action="{% url 'internships:withdraw' a.pk %}">{% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger" type="submit" data-confirm="Withdraw your application for {{ a.internship.title }}? You cannot apply to it again." data-confirm-label="Withdraw application">Withdraw</button></form>{% endif %}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="5">{% include 'partials/_empty.html' with text='No applications yet.' action_url='/internships/' action_label='Search internships' %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}

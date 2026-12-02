@@ -1,0 +1,42 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Assign supervisors{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'profiles:assignments' %}">Assignments</a></li><li class="breadcrumb-item active">{{ student.user.get_full_name }}</li>{% endblock %}
+{% block page_title %}Assign supervisors{% endblock %}
+{% block page_subtitle %}{{ student.user.get_full_name }} · <span class="mono">{{ student.student_id }}</span> · {{ student.department }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <form method="post" class="uims-card" novalidate>{% csrf_token %}
+            {% if placement %}<p class="small text-muted">Placement: <strong>{{ placement.internship.title }}</strong> at {{ placement.internship.company }}.</p>
+            {% else %}<p class="small text-muted">This student is not placed yet. You can assign the university supervisor now and the company supervisor later.</p>{% endif %}
+            {% include 'partials/_form_fields.html' with form=form %}
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">Save assignment</button>
+                <a class="btn btn-outline-secondary" href="{% url 'profiles:assignments' %}">Cancel</a>
+            </div>
+        </form>
+        {% if current %}
+        <form method="post" action="{% url 'profiles:assignment_end' current.pk %}" class="mt-3">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger" type="submit" data-confirm="End the current assignment? The supervisor will no longer see this student.">End current assignment</button>
+        </form>
+        {% endif %}
+    </div>
+    <div class="col-12 col-lg-5">
+        <section class="uims-card">
+            <div class="uims-card__head"><h2 class="uims-card__title">Allocation suggestions</h2>{% ai_badge 'AI suggestion' %}</div>
+            <p class="small text-muted">Ranked by department, current workload and free places. You make the final choice.</p>
+            {% if suggestions is None %}
+                <a class="btn btn-outline-primary btn-sm" href="?suggest=1">{% icon 'sparkle' %} Suggest supervisors</a>
+            {% else %}
+            <div class="uims-ai-panel">
+                <ol class="mb-0 ps-3 small">
+                {% for s in suggestions %}
+                    <li class="mb-2"><strong>{{ s.supervisor.user.get_full_name }}</strong> — score {{ s.score }}<br><span class="text-muted">{{ s.reasons|join:' · ' }}</span></li>
+                {% empty %}<li class="list-unstyled text-muted">No supervisor has a free place.</li>{% endfor %}
+                </ol>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'core/public_base.html' %}{% load uims_tags %}
+{% block title %}Contact{% endblock %}
+{% block lp_body %}
+{% include 'core/_lp_pagehero.html' with eyebrow='Help' title='Contact' lead='Questions about your account, an internship or the system? Write to the internship office.' %}
+<section class="lp-section lp-section--flow" aria-label="Contact details and form">
+    <div class="lp-wrap lp-grid">
+        <aside class="lp-contact__info" data-reveal>
+            <ul class="lp-list" style="margin-top:0">
+                <li><div class="lp-contact__row"><span class="lp-ico">{% icon 'building' %}</span><div><h3>{{ portal.university_name }}</h3><p>Internship office</p></div></div></li>
+                <li><div class="lp-contact__row"><span class="lp-ico">{% icon 'inbox' %}</span><div><h3>Email</h3>
+                    <p>{% if portal.support_email %}<a class="lp-link" style="min-height:0" href="mailto:{{ portal.support_email }}">{{ portal.support_email }}</a>{% else %}The support address has not been set yet. Ask the university admin.{% endif %}</p></div></div></li>
+                <li><div class="lp-contact__row"><span class="lp-ico">{% icon 'clock' %}</span><div><h3>Reply time</h3><p>We reply by email. Please include your university ID or the company name if it helps us find your account.</p></div></div></li>
+            </ul>
+            <p class="lp-contact__note">Already have an account? Many answers are on the <a href="{% url 'core:faq' %}">FAQ page</a>.</p>
+        </aside>
+        <div class="lp-card lp-contact__form" data-reveal style="--i:1">
+            {% if can_send %}
+            <h2 class="lp-h3" style="margin-top:0">Send a message</h2>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="uims-form-errors" role="alert">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+                <div class="row g-3">
+                {% for field in form.visible_fields %}{% if field.name != 'website' %}
+                    <div class="{{ field.field.widget.attrs.col|default:'col-12' }}">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}<span class="req" aria-hidden="true">*</span></label>
+                        {{ field }}
+                        {% for error in field.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                    </div>
+                {% endif %}{% endfor %}
+                </div>
+                <div class="lp-hp" aria-hidden="true"><label for="{{ form.website.id_for_label }}">Leave this empty</label>{{ form.website }}</div>
+                <button class="lp-btn lp-btn--primary" type="submit" style="margin-top:1.25rem">Send message {% icon 'chevron' %}</button>
+            </form>
+            {% else %}
+            <h2 class="lp-h3" style="margin-top:0">Messages are not available yet</h2>
+            <p>The contact form needs a support email address, which the university admin sets in Settings. Please ask your supervisor or the internship office directly in the meantime.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

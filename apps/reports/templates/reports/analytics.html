@@ -1,0 +1,50 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Reports & analytics{% endblock %}
+{% block page_title %}Reports &amp; analytics{% endblock %}
+{% block page_subtitle %}Active interns, completed internships and supervisor workload.{% endblock %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'reports:exports' %}">{% icon 'download' %} Download reports</a>{% endblock %}
+{% block content %}
+<form method="get" class="uims-filters" id="scopeForm"><div class="row g-2">
+    <div class="col-6 col-md-4"><label class="visually-hidden" for="{{ form.semester.id_for_label }}">Semester</label>{{ form.semester }}</div>
+    <div class="col-6 col-md-4"><label class="visually-hidden" for="{{ form.department.id_for_label }}">Department</label>{{ form.department }}</div>
+    <div class="col-12 col-md-2"><button class="btn btn-primary btn-sm w-100" type="submit">Apply</button></div>
+</div></form>
+<div class="row g-3 uims-stagger mb-4">
+    <div class="col-6 col-lg-3" style="--i:0"><div class="uims-card uims-kpi h-100"><div class="uims-kpi__label">Active interns</div><div class="uims-kpi__value" data-count-up="{{ stats.active_interns }}">{{ stats.active_interns }}</div><div class="uims-kpi__note">{{ stats.on_hold }} on hold</div></div></div>
+    <div class="col-6 col-lg-3" style="--i:1"><div class="uims-card uims-kpi h-100"><div class="uims-kpi__label">Completed internships</div><div class="uims-kpi__value" data-count-up="{{ stats.completed }}">{{ stats.completed }}</div><div class="uims-kpi__note">{{ stats.terminated }} terminated</div></div></div>
+    <div class="col-6 col-lg-3" style="--i:2"><div class="uims-card uims-kpi h-100"><div class="uims-kpi__label">Students</div><div class="uims-kpi__value" data-count-up="{{ stats.students }}">{{ stats.students }}</div><div class="uims-kpi__note">{{ stats.supervisors }} university supervisors</div></div></div>
+    <div class="col-6 col-lg-3" style="--i:3"><div class="uims-card uims-kpi h-100"><div class="uims-kpi__label">Approved companies</div><div class="uims-kpi__value" data-count-up="{{ stats.companies }}">{{ stats.companies }}</div><div class="uims-kpi__note">{{ stats.open_internships }} open internships</div></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <section class="uims-card uims-card--flush">
+            <div class="p-3 pb-0"><h2 class="uims-card__title">Supervisor workload</h2><p class="uims-card__sub">Active students against each supervisor's limit (BR8).</p></div>
+            <div class="table-responsive mt-2"><table class="table uims-table mb-0">
+                <thead><tr><th>Supervisor</th><th>Dept.</th><th>Load</th></tr></thead>
+                <tbody>{% for s in workload %}
+                    <tr><td>{{ s.user.get_full_name }}</td><td class="small">{{ s.department.code }}</td>
+                        <td style="min-width:180px"><div class="d-flex align-items-center gap-2"><div class="uims-progress flex-grow-1{% if s.active >= s.max_students %} uims-progress--danger{% elif s.active|add:2 >= s.max_students %} uims-progress--warn{% endif %}"><div class="uims-progress__bar" style="width: {% widthratio s.active s.max_students 100 %}%"></div></div><span class="mono small">{{ s.active }}/{{ s.max_students }}</span></div></td></tr>
+                {% empty %}<tr><td colspan="3">{% include 'partials/_empty.html' with text='No supervisors yet.' %}</td></tr>{% endfor %}</tbody>
+            </table></div>
+        </section>
+    </div>
+    <div class="col-12 col-xl-5">
+        <section class="uims-card mb-4">
+            <h2 class="uims-card__title mb-3">Students by status</h2>
+            <ul class="uims-list small">{% for row in stats.status_breakdown %}<li>{% status_pill row.status %}<span class="mono">{{ row.n }}</span></li>{% empty %}<li class="text-muted">No students yet.</li>{% endfor %}</ul>
+        </section>
+        {% if ai_enabled %}
+        <section class="uims-card" data-ai-summary="{% url 'reports:api_summary' %}" data-ai-source="#aiScope">
+            <div class="uims-card__head"><h2 class="uims-card__title">AI report summary</h2>{% ai_badge %}</div>
+            <form id="aiScope" class="d-flex gap-2 mb-3">
+                <label class="visually-hidden" for="ai-report">Report</label>
+                <select class="form-select form-select-sm" id="ai-report" name="report_type">{% for v, l in report_types %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+                <input type="hidden" name="semester" value="{{ form.semester.value|default_if_none:'' }}"><input type="hidden" name="department" value="{{ form.department.value|default_if_none:'' }}">
+                <button class="btn btn-sm btn-outline-primary text-nowrap" type="button" data-ai-run>{% icon 'sparkle' %} Summarise</button>
+            </form>
+            <div class="uims-ai-panel small" data-ai-body><p class="text-muted mb-0">Choose a report and press Summarise. AI writes a short summary with trends; check it against the numbers.</p></div>
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Grading{% endblock %}
+{% block page_title %}Grading{% endblock %}
+{% block page_subtitle %}Enter marks; the system converts the weighted total into a grade level.{% endblock %}
+{% block content %}
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table table-hover">
+    <thead><tr><th>Student</th><th class="d-none d-md-table-cell">Company</th><th>Marks entered</th><th>Final grade</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+        <tr><td><a class="fw-medium" href="{% url 'profiles:student_detail' r.placement.student.pk %}">{{ r.placement.student.user.get_full_name }}</a><div class="caption text-muted mono">{{ r.placement.student.student_id }}</div></td>
+            <td class="d-none d-md-table-cell small">{{ r.placement.internship.company }}</td>
+            <td style="min-width:120px"><div class="uims-progress"><div class="uims-progress__bar" style="width: {% widthratio r.count 3 100 %}%"></div></div><div class="caption text-muted tabular mt-1">{{ r.count }} of 3</div></td>
+            <td>{% if r.final %}<span class="mono">{{ r.final.total_percentage }}%</span> {% status_pill r.final.grade_level r.final.grade_level %}{% else %}<span class="small text-muted">—</span>{% endif %}</td>
+            <td>{% status_pill r.placement.status r.placement.get_status_display %}</td>
+            <td class="text-end"><div class="row-actions">
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'evaluations:grade_student' r.placement.pk %}">{% if request.user.is_university_supervisor and r.placement.status == 'ACTIVE' or request.user.is_university_supervisor and r.placement.status == 'ON_HOLD' %}Grade{% else %}View{% endif %}</a>
+                {% if r.final and r.placement.status == 'ACTIVE' %}<form method="post" action="{% url 'evaluations:complete' r.placement.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm btn-success" type="submit" data-confirm="Mark this internship as completed? All its records become read-only.">Complete</button></form>{% endif %}
+            </div></td></tr>
+    {% empty %}
+        <tr><td colspan="6">{% include 'partials/_empty.html' with text='No placed students to grade yet.' icon_name='award' %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}

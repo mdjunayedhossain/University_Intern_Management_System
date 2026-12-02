@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Schedule a meeting{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'meetings:meeting_list' %}">Meetings</a></li><li class="breadcrumb-item active">Schedule</li>{% endblock %}
+{% block page_title %}Schedule a meeting{% endblock %}
+{% block page_subtitle %}{% if meeting_request %}Answering {{ meeting_request.student.user.get_full_name }}'s request from {{ meeting_request.requested_at|date:'d M' }}.{% else %}The student is notified and asked to accept the time.{% endif %}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12 col-xl-8">
+        <form method="post" class="uims-card" novalidate>{% csrf_token %}
+            {% include 'partials/_form_fields.html' with form=form %}
+            <div class="d-flex justify-content-end gap-2 mt-4"><a class="btn btn-outline-secondary" href="{% url 'meetings:meeting_list' %}">Cancel</a><button class="btn btn-primary" type="submit">Fix meeting</button></div>
+        </form>
+    </div>
+    {% if meeting_request %}
+    <div class="col-12 col-xl-4"><aside class="uims-card"><h2 class="uims-card__title mb-2">Student's request</h2><p class="small text-pre mb-0">{{ meeting_request.reason }}</p></aside></div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Admin dashboard{% endblock %}
+{% block page_title %}Overview{% endblock %}
+{% block page_subtitle %}{% now 'l, d F Y' %}{% if current_semester %} · {{ current_semester.name }}{% endif %}{% endblock %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'reports:analytics' %}">{% icon 'chart' %} Analytics</a>{% endblock %}
+{% block content %}
+<div class="row g-3 uims-stagger mb-4">
+    {% for label, value, url_name, query in kpis %}
+    <div class="col-6 col-md-4 col-xl" style="--i: {{ forloop.counter0 }}"><a class="uims-card uims-card--link uims-kpi h-100" href="{% url url_name %}{{ query }}"><div class="uims-kpi__label">{{ label }}</div><div class="uims-kpi__value" data-count-up="{{ value }}">{{ value }}</div></a></div>
+    {% endfor %}
+</div>
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <section class="uims-card mb-4">
+            <div class="uims-card__head"><div><h2 class="uims-card__title">Accounts waiting for approval</h2><p class="uims-card__sub">{{ pending_account_count }} pending</p></div><a class="small" href="{% url 'accounts:user_list' %}?status=PENDING">Review all</a></div>
+            <ul class="uims-list small">
+                {% for u in pending_accounts %}<li><span class="min-w-0"><a href="{% url 'accounts:user_detail' u.pk %}" class="fw-medium">{{ u.get_full_name|default:u.username }}</a><span class="d-block caption text-muted">{{ u.get_role_display }} · {{ u.date_joined|timesince }} ago</span></span>
+                    <form method="post" action="{% url 'accounts:user_action' u.pk 'approve' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm btn-success" type="submit">Approve</button></form></li>
+                {% empty %}<li class="text-muted">No accounts are waiting. Nice work.</li>{% endfor %}
+            </ul>
+        </section>
+        {% include 'core/_announcements.html' %}
+    </div>
+    <div class="col-12 col-xl-5">
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">Needs your attention</h2>
+            <ul class="uims-list uims-attention">
+                {# Marigold count = waiting on you; grey count = for information or nothing to do. #}
+                <li><a href="{% url 'profiles:company_requests' %}">Company access requests</a><span class="uims-count{% if not pending_companies %} uims-count--muted{% endif %}">{{ pending_companies }}</span></li>
+                <li><a href="{% url 'extensions:admin_list' %}">Extensions ready for sign-off</a><span class="uims-count{% if not extensions_ready %} uims-count--muted{% endif %}">{{ extensions_ready }}</span></li>
+                <li><a href="{% url 'extensions:admin_list' %}">Extensions waiting for supervisor opinions</a><span class="uims-count uims-count--muted" title="Waiting on supervisors, not on you">{{ extensions_waiting }}</span></li>
+                <li><a href="{% url 'profiles:assignments' %}">Students without a supervisor</a><span class="uims-count{% if not unassigned %} uims-count--muted{% endif %}">{{ unassigned }}</span></li>
+                <li><a href="{% url 'profiles:supervisor_limits' %}">Supervisors at their limit</a><span class="uims-count uims-count--muted" title="For information: these supervisors cannot take more students">{{ full_supervisors }}</span></li>
+            </ul>
+            <div class="uims-divider"></div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'core:semester_list' %}">Semester &amp; grading</a>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'core:announcement_create' %}">New announcement</a>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'core:story_moderation' %}">Intern stories</a>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'reports:backups' %}">Backups</a>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

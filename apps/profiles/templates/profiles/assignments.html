@@ -1,0 +1,51 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Assignments{% endblock %}
+{% block page_title %}Supervisor assignments{% endblock %}
+{% block page_subtitle %}Assign each student a university supervisor and a company supervisor. Limits are checked on save.{% endblock %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'profiles:supervisor_limits' %}">Supervisor limits</a>{% endblock %}
+{% block content %}
+<form method="get" class="uims-filters">
+    <div class="row g-2">
+        <div class="col-6 col-md-3"><label class="visually-hidden" for="{{ filter_form.show.id_for_label }}">Show</label>{{ filter_form.show }}</div>
+        <div class="col-6 col-md-3"><label class="visually-hidden" for="{{ filter_form.department.id_for_label }}">Department</label>{{ filter_form.department }}</div>
+        <div class="col-8 col-md-4"><label class="visually-hidden" for="{{ filter_form.q.id_for_label }}">Search</label>{{ filter_form.q }}</div>
+        <div class="col-4 col-md-2"><button class="btn btn-primary btn-sm w-100" type="submit">Filter</button></div>
+    </div>
+</form>
+<div class="row g-4">
+    <div class="col-12 col-xl-8">
+        <div class="uims-table-wrap"><div class="table-responsive">
+        <table class="table uims-table table-hover">
+            <thead><tr><th>Student</th><th class="d-none d-md-table-cell">Placement</th><th>University supervisor</th><th class="d-none d-lg-table-cell">Company supervisor</th><th></th></tr></thead>
+            <tbody>
+            {% for row in rows %}
+                <tr>
+                    <td><a class="fw-medium" href="{% url 'profiles:student_detail' row.student.pk %}">{{ row.student.user.get_full_name }}</a>
+                        <div class="caption text-muted"><span class="mono">{{ row.student.student_id }}</span> · {{ row.student.department.code }}</div></td>
+                    <td class="d-none d-md-table-cell small">{% if row.placement %}{{ row.placement.internship.company }}{% else %}<span class="text-muted">Not placed</span>{% endif %}</td>
+                    <td class="small">{{ row.assignment.university_supervisor|default:'—' }}</td>
+                    <td class="d-none d-lg-table-cell small">{{ row.assignment.company_supervisor.user.get_full_name|default:'—' }}</td>
+                    <td class="text-end"><a class="btn btn-sm {% if row.assignment %}btn-outline-secondary{% else %}btn-primary{% endif %}" href="{% url 'profiles:assignment_edit' row.student.pk %}">{% if row.assignment %}Change{% else %}Assign{% endif %}</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">{% include 'partials/_empty.html' with text='No students in this list.' icon_name='users' %}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table></div></div>
+        {% include 'partials/_pagination.html' %}
+    </div>
+    <div class="col-12 col-xl-4">
+        <aside class="uims-card">
+            <h2 class="uims-card__title mb-3">Supervisor load</h2>
+            <ul class="uims-list small">
+            {% for s in supervisors %}
+                <li class="d-block">
+                    <div class="d-flex justify-content-between"><span>{{ s.user.get_full_name }} <span class="text-muted">{{ s.department.code }}</span></span><span class="tabular">{{ s.active }} / {{ s.max_students }}</span></div>
+                    <div class="uims-progress mt-1{% if s.active >= s.max_students %} uims-progress--danger{% endif %}"><div class="uims-progress__bar" style="width: {% widthratio s.active s.max_students 100 %}%"></div></div>
+                </li>
+            {% empty %}<li class="text-muted">No university supervisors yet.</li>{% endfor %}
+            </ul>
+        </aside>
+    </div>
+</div>
+{% endblock %}

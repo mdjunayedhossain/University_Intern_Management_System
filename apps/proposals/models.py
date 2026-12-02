@@ -2,6 +2,8 @@ from django.conf import settings
 from django.core.validators import FileExtensionValidator
 from django.db import models
 
+from apps.core.validators import validate_file_size
+
 
 class ProjectProposal(models.Model):
     class Status(models.TextChoices):
@@ -22,7 +24,7 @@ class ProjectProposal(models.Model):
     description = models.TextField()
     file = models.FileField(
         upload_to='proposals/%Y/', blank=True,
-        validators=[FileExtensionValidator(['pdf', 'doc', 'docx'])],
+        validators=[FileExtensionValidator(['pdf', 'doc', 'docx']), validate_file_size],
     )
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
     submitted_at = models.DateTimeField(auto_now_add=True)
@@ -36,9 +38,9 @@ class ProjectProposal(models.Model):
 
 class ProposalReview(models.Model):
     class Decision(models.TextChoices):
-        APPROVED = 'APPROVED', 'Approve'
-        REJECTED = 'REJECTED', 'Reject'
-        REVISION = 'REVISION', 'Request revision'
+        APPROVED = 'APPROVED', 'Approved'
+        REJECTED = 'REJECTED', 'Rejected'
+        REVISION = 'REVISION', 'Revision requested'
 
     proposal = models.ForeignKey(ProjectProposal, on_delete=models.CASCADE, related_name='reviews')
     reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='proposal_reviews')

@@ -11,6 +11,7 @@ venv/
 
 # Django
 db.sqlite3
+backups/
 staticfiles/
 media/*
 !media/.gitkeep
@@ -24,3 +25,8 @@ Thumbs.db
 
 # Office temp files
 ~$*
+
+# Project documentation and AI workflow files: kept locally, never committed
+# (rule set by the project owner). README.md stays tracked.
+doc/*.md
+OPENCODE_PROJECT_WORKFLOW.md

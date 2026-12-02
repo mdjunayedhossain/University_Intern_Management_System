@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Departments{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'accounts:user_list' %}">Users</a></li><li class="breadcrumb-item active">Departments</li>{% endblock %}
+{% block page_title %}Departments{% endblock %}
+{% block page_subtitle %}Departments that students and supervisors choose when they register.{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <div class="uims-table-wrap"><div class="table-responsive"><table class="table uims-table">
+            <thead><tr><th>Name</th><th>Code</th><th>Status</th><th></th></tr></thead>
+            <tbody>{% for d in departments %}
+                <tr><td>{{ d.name }}</td><td class="mono">{{ d.code }}</td><td>{% if d.is_active %}{% status_pill 'ACTIVE' 'Active' %}{% else %}{% status_pill 'CLOSED' 'Inactive' %}{% endif %}</td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:department_edit' d.pk %}">Edit</a></td></tr>
+            {% empty %}<tr><td colspan="4">{% include 'partials/_empty.html' with text='No departments yet. Add the first one.' %}</td></tr>{% endfor %}</tbody>
+        </table></div></div>
+    </div>
+    <div class="col-12 col-lg-5">
+        <form method="post" class="uims-card">{% csrf_token %}
+            <h2 class="uims-card__title mb-3">Add department</h2>
+            {% include 'partials/_form_fields.html' with form=form %}
+            <button class="btn btn-primary mt-3" type="submit">Add department</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

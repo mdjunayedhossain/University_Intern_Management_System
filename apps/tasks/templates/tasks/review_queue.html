@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Review queue{% endblock %}
+{% block page_title %}Review queue{% endblock %}
+{% block page_subtitle %}{% if show == 'waiting' %}{{ submissions|length }} submission{{ submissions|length|pluralize }} waiting for your review.{% else %}All recent submissions from your interns.{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex gap-2 mb-3">
+    <a class="btn btn-sm {% if show == 'waiting' %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?show=waiting">Waiting for me</a>
+    <a class="btn btn-sm {% if show != 'waiting' %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?show=all">All</a>
+</div>
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table table-hover">
+    <thead><tr><th>Work</th><th>Student</th><th class="d-none d-md-table-cell">Submitted</th><th>Timing</th><th></th></tr></thead>
+    <tbody>
+    {% for s in submissions %}
+        <tr>
+            <td><a class="fw-medium" href="{% url 'tasks:submission_detail' s.pk %}">{% if s.task %}{{ s.task.title }}{% else %}Daily log{% endif %}</a><div class="caption text-muted">{{ s.description|truncatechars:70 }}</div></td>
+            <td class="small">{{ s.placement.student.user.get_full_name }}</td>
+            <td class="d-none d-md-table-cell small tabular">{{ s.submitted_at|date:'d M Y, H:i' }}</td>
+            <td>{% if not s.task %}<span class="small text-muted">Log</span>{% elif s.is_late %}{% status_pill 'LATE' 'Late' %}{% else %}{% status_pill 'ON TIME' 'On time' %}{% endif %}</td>
+            <td class="text-end">{% if s.reviewed_by_me %}{% status_pill 'REVIEWED' 'Reviewed' %}{% else %}<a class="btn btn-sm btn-primary" href="{% url 'tasks:submission_detail' s.pk %}">Review</a>{% endif %}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="5">{% include 'partials/_empty.html' with text='Nothing is waiting for your review.' icon_name='check' %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}

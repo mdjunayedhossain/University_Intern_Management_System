@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Company profile{% endblock %}
+{% block page_title %}{{ company.name }}{% endblock %}
+{% block page_subtitle %}Company profile shown to students on internship posts and the public intern page.{% endblock %}
+{% block page_actions %}{% status_pill company.access_status company.get_access_status_display %}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12 col-xl-8">
+        <form method="post" class="uims-card" novalidate>{% csrf_token %}
+            {% include 'partials/_form_fields.html' with form=form %}
+            <div class="d-flex justify-content-end mt-4"><button class="btn btn-primary" type="submit">Save company</button></div>
+        </form>
+    </div>
+    <div class="col-12 col-xl-4">
+        <aside class="uims-card">
+            <h2 class="uims-card__title mb-3">Supervisors at {{ company.name }}</h2>
+            <ul class="uims-list small">
+                {% for s in supervisors %}<li><span>{{ s.user.get_full_name }}<span class="d-block caption text-muted">{{ s.designation|default:'Company Supervisor' }}</span></span>{% status_pill s.user.approval_status s.user.get_approval_status_display %}</li>{% endfor %}
+            </ul>
+            <p class="caption text-muted mt-3 mb-0">Access requested {{ company.access_requested_at|date:'d M Y' }}{% if company.reviewed_at %} · reviewed {{ company.reviewed_at|date:'d M Y' }}{% endif %}.</p>
+        </aside>
+    </div>
+</div>
+{% endblock %}

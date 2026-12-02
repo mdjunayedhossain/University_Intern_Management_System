@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{% if semester %}Edit semester{% else %}New semester{% endif %}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'core:semester_list' %}">Semester &amp; Grading</a></li><li class="breadcrumb-item active">{% if semester %}{{ semester }}{% else %}New{% endif %}</li>{% endblock %}
+{% block page_title %}{% if semester %}Edit {{ semester }}{% else %}New semester{% endif %}{% endblock %}
+{% block page_subtitle %}Choose the term and year; the standard dates fill in and can be changed. Only one semester can be current.{% endblock %}
+{% block content %}
+<form method="post" class="uims-card" style="max-width:720px" novalidate>{% csrf_token %}
+    {% include 'partials/_form_fields.html' with form=form %}
+    <div class="d-flex justify-content-end gap-2 mt-4"><a class="btn btn-outline-secondary" href="{% url 'core:semester_list' %}">Cancel</a><button class="btn btn-primary" type="submit">Save semester</button></div>
+</form>
+{% endblock %}

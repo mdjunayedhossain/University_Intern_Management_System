@@ -1,0 +1,16 @@
+{% extends 'core/public_base.html' %}{% load uims_tags %}
+{% block title %}Photo credits{% endblock %}
+{% block lp_body %}
+{% include 'core/_lp_pagehero.html' with eyebrow='Legal' title='Photo credits' lead='The photographs on the home page are freely licensed images from Wikimedia Commons.' %}
+<section class="lp-section lp-section--flow">
+    <div class="lp-wrap lp-prose" data-reveal>
+        <p>Photos are stand-ins until the university has its own. Each was resized for the web; no other changes were made.</p>
+        <ul>
+            {% for where, title, author, license, url in photos %}
+            <li><strong>{{ where }}:</strong> &ldquo;{{ title }}&rdquo; by {{ author }}, {{ license }}. <a href="{{ url }}" rel="noopener" target="_blank">Source</a></li>
+            {% endfor %}
+        </ul>
+        <p>The illustrations (icons and drawings on the site) were made for this project.</p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Results{% endblock %}
+{% block page_title %}Results{% endblock %}
+{% block page_subtitle %}{% if placement %}{{ placement.internship.title }} at {{ placement.internship.company }}{% else %}Your evaluation appears here once you are placed.{% endif %}{% endblock %}
+{% block page_actions %}{% if certificate %}<a class="btn uims-btn-accent" href="{% file_url 'certificate' certificate %}">{% icon 'download' %} Download certificate</a>{% endif %}{% endblock %}
+{% block content %}
+{% if placement %}
+<section class="mb-4">{% include 'evaluations/_grade_table.html' %}</section>
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">Reviews and comments</h2>
+            <ul class="uims-list small">
+            {% for s in task_reviews %}{% for r in s.reviews.all %}
+                <li class="d-block"><div class="d-flex justify-content-between gap-2"><span><strong>{{ r.reviewer.get_full_name }}</strong> <span class="caption text-muted">{{ r.get_reviewer_kind_display }} · <a href="{% url 'tasks:submission_detail' s.pk %}">{% if s.task %}{{ s.task.title }}{% else %}Daily log{% endif %}</a></span></span>{% if r.rating %}{% status_pill r.rating r.get_rating_display %}{% endif %}</div>
+                    <p class="mb-0 mt-1 text-pre">{{ r.comments|default:'No comment.' }}</p></li>
+            {% endfor %}{% empty %}<li class="text-muted">No reviews yet.</li>{% endfor %}
+            {% for row in rows %}{% if row.evaluation.comments %}<li class="d-block"><strong>{{ row.label }}</strong><p class="mb-0 mt-1 text-pre">{{ row.evaluation.comments }}</p></li>{% endif %}{% endfor %}
+            </ul>
+        </section>
+    </div>
+    <div class="col-12 col-xl-5">
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-1">Final report</h2>
+            {% if report %}<p class="small mb-3"><a href="{% file_url 'final-report' report %}">{% icon 'download' %} Report</a>{% if report.presentation_file %} · <a href="{% file_url 'presentation' report %}">{% icon 'download' %} Presentation</a>{% endif %} <span class="caption text-muted">uploaded {{ report.submitted_at|date:'d M Y' }}</span></p>
+            {% else %}<p class="uims-card__sub mb-3">Upload your final report (and presentation) for grading.</p>{% endif %}
+            {% if not closed %}
+            <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+                {% include 'partials/_form_fields.html' with form=form %}
+                <button class="btn btn-primary mt-3" type="submit">{% if report %}Replace files{% else %}Upload{% endif %}</button>
+            </form>{% endif %}
+        </section>
+    </div>
+</div>
+{% else %}
+<div class="uims-card">{% include 'partials/_empty.html' with text='No internship yet. Apply for internships to get started.' icon_name='award' action_url='/internships/' action_label='Find internships' %}</div>
+{% endif %}
+{% endblock %}

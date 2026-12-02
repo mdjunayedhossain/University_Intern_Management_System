@@ -1,0 +1,53 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Extension request{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% if request.user.is_student %}{% url 'extensions:my_extensions' %}{% elif request.user.is_uims_admin %}{% url 'extensions:admin_list' %}{% else %}{% url 'extensions:supervisor_list' %}{% endif %}">Extensions</a></li><li class="breadcrumb-item active">Request</li>{% endblock %}
+{% block page_title %}Extension request{% endblock %}
+{% block page_subtitle %}{{ req.placement.student.user.get_full_name }} · {{ req.placement.internship.title }} at {{ req.placement.internship.company }}{% endblock %}
+{% block page_actions %}{% status_pill req.status req.get_status_display %}{% endblock %}
+{% block content %}
+<section class="uims-card mb-4">{% include 'extensions/_tracker.html' with steps=steps %}</section>
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <section class="uims-card mb-4">
+            <dl class="uims-dl">
+                <dt>Current end date</dt><dd class="tabular">{{ req.current_end_date|date:'d M Y' }}</dd>
+                <dt>Requested end date</dt><dd class="tabular">{{ req.new_end_date|date:'d M Y' }}</dd>
+                <dt>Requested on</dt><dd>{{ req.requested_at|date:'d M Y, H:i' }}</dd>
+                <dt>Reason</dt><dd class="text-pre">{{ req.reason }}</dd>
+            </dl>
+        </section>
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">Opinions and decision</h2>
+            <ul class="uims-list small">
+                {% for s in steps %}<li class="d-block"><div class="d-flex justify-content-between"><strong>{{ s.label }}</strong><span>{{ s.text }}</span></div>
+                    {% if s.by %}<div class="caption text-muted">{{ s.by }}</div>{% endif %}{% if s.comment %}<p class="mb-0 mt-1 text-pre">{{ s.comment }}</p>{% endif %}</li>{% endfor %}
+            </ul>
+        </section>
+    </div>
+    <div class="col-12 col-lg-5">
+        {% if can_opine %}
+        <form method="post" action="{% url 'extensions:give_opinion' req.pk %}" class="uims-card">{% csrf_token %}
+            <h2 class="uims-card__title mb-3">Your opinion</h2>
+            <label class="form-label" for="ext-comments">Comment</label>
+            <textarea class="form-control" id="ext-comments" name="comments" rows="3" placeholder="Why you recommend it or not"></textarea>
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-success flex-fill" type="submit" name="opinion" value="RECOMMEND">Recommend</button>
+                <button class="btn btn-outline-danger flex-fill" type="submit" name="opinion" value="NOT_RECOMMEND">Do not recommend</button>
+            </div>
+        </form>
+        {% endif %}
+        {% if can_decide %}
+        <form method="post" action="{% url 'extensions:decide' req.pk %}" class="uims-card">{% csrf_token %}
+            <h2 class="uims-card__title mb-3">Final decision</h2>
+            {% if not both_opinions %}<div class="uims-notice uims-notice--warn mb-3">{% icon 'alert' %}<span>Waiting for both supervisors' opinions before you can decide.</span></div>{% endif %}
+            <label class="form-label" for="ext-remarks">Remarks</label>
+            <textarea class="form-control" id="ext-remarks" name="remarks" rows="3" {% if not both_opinions %}disabled{% endif %}></textarea>
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-success flex-fill" type="submit" name="decision" value="APPROVED" {% if not both_opinions %}disabled{% endif %} data-confirm="Approve the extension to {{ req.new_end_date|date:'d M Y' }}? The internship end date changes and the student is notified.">Approve</button>
+                <button class="btn btn-outline-danger flex-fill" type="submit" name="decision" value="REJECTED" {% if not both_opinions %}disabled{% endif %} data-confirm="Reject this extension request? The student is notified.">Reject</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

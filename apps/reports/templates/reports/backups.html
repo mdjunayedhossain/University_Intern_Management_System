@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Backups{% endblock %}
+{% block page_title %}Backups{% endblock %}
+{% block page_subtitle %}Daily automatic backups run with <code class="uims">manage.py run_backup</code> from the server's task scheduler. You can also run one now.{% endblock %}
+{% block page_actions %}<form method="post" action="{% url 'reports:backup_run' %}">{% csrf_token %}<button class="btn btn-primary" type="submit">{% icon 'database' %} Run backup now</button></form>{% endblock %}
+{% block content %}
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table">
+    <thead><tr><th>Started</th><th>Trigger</th><th>Status</th><th class="d-none d-md-table-cell">File</th><th class="d-none d-lg-table-cell">Notes</th></tr></thead>
+    <tbody>
+    {% for j in jobs %}
+        <tr><td class="small tabular">{{ j.started_at|date:'d M Y, H:i' }}</td>
+            <td class="small">{% if j.triggered_by %}{{ j.triggered_by.get_full_name }}{% else %}Automatic{% endif %}</td>
+            <td>{% status_pill j.status j.get_status_display %}</td>
+            <td class="d-none d-md-table-cell small mono text-break" title="{{ j.storage_path }}">{{ j.file_name|default:'—' }}</td>
+            <td class="d-none d-lg-table-cell small">{{ j.notes|default:'—' }}</td></tr>
+    {% empty %}
+        <tr><td colspan="5">{% include 'partials/_empty.html' with text='No backups yet. Run the first one now.' icon_name='database' %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% include 'partials/_pagination.html' %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Company requests{% endblock %}
+{% block page_title %}Company access requests{% endblock %}
+{% block page_subtitle %}{{ counts.PENDING|default:0 }} waiting for review. Company supervisors can log in only after their company is approved.{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+    {% for value, label in statuses %}<a class="btn btn-sm {% if status == value %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?status={{ value }}">{{ label }} <span class="tabular">({{ counts|get_item:value|default:0 }})</span></a>{% endfor %}
+    <a class="btn btn-sm {% if status == 'ALL' %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?status=ALL">All</a>
+</div>
+<div class="row g-3">
+{% for c in companies %}
+    <div class="col-12 col-xl-6">
+        <article class="uims-card h-100">
+            <div class="uims-card__head">
+                <div><h2 class="uims-card__title">{{ c.name }}</h2><p class="uims-card__sub">{{ c.industry|default:'Industry not given' }}{% if c.address %} · {{ c.address }}{% endif %}</p></div>
+                {% status_pill c.access_status c.get_access_status_display %}
+            </div>
+            {% if c.description %}<p class="small">{{ c.description|truncatechars:240 }}</p>{% endif %}
+            <p class="small mb-2">{% if c.website %}<a href="{{ c.website }}" rel="noopener noreferrer" target="_blank">{{ c.website }} {% icon 'external' %}</a>{% endif %}</p>
+            <p class="small text-muted mb-3">Requested {{ c.access_requested_at|date:'d M Y' }} by
+                {% for s in c.supervisors.all %}<a href="{% url 'accounts:user_detail' s.user.pk %}">{{ s.user.get_full_name }}</a> ({{ s.user.get_approval_status_display|lower }}){% if not forloop.last %}, {% endif %}{% empty %}no supervisor{% endfor %}.</p>
+            {% if c.access_status != 'APPROVED' %}
+            <form method="post" class="d-flex flex-wrap gap-2 align-items-end">{% csrf_token %}
+                <div class="flex-grow-1"><label class="form-label" for="remark-{{ c.pk }}">Remark (optional)</label>
+                    <input class="form-control" id="remark-{{ c.pk }}" name="remark" maxlength="500" placeholder="Reason or note for the company"></div>
+                <button class="btn btn-success" type="submit" formaction="{% url 'profiles:company_review' c.pk 'approve' %}">Approve</button>
+                {% if c.access_status == 'PENDING' %}<button class="btn btn-outline-danger" type="submit" formaction="{% url 'profiles:company_review' c.pk 'reject' %}" data-confirm="Reject access for {{ c.name }}? Its supervisors will not be able to log in.">Reject</button>{% endif %}
+            </form>
+            {% endif %}
+        </article>
+    </div>
+{% empty %}
+    <div class="col-12"><div class="uims-card">{% include 'partials/_empty.html' with text='No company requests in this list.' icon_name='building' %}</div></div>
+{% endfor %}
+</div>
+{% include 'partials/_pagination.html' %}
+{% endblock %}

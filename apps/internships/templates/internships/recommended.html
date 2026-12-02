@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Recommended internships{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'internships:search' %}">Internships</a></li><li class="breadcrumb-item active">Recommended</li>{% endblock %}
+{% block page_title %}Recommended for you{% endblock %}
+{% block page_subtitle %}Matched on your skills, projects and CV against each internship's requirements. Nothing else about you is used.{% endblock %}
+{% block page_actions %}{% ai_badge %}{% endblock %}
+{% block content %}
+{% if not student.skills and not student.projects %}
+<div class="uims-notice uims-notice--info mb-3">{% icon 'info' %}<span>Add your skills and projects on your <a href="{% url 'profiles:my_profile' %}">profile</a> to get better matches.</span></div>
+{% endif %}
+<div class="row g-3">
+{% for r in results %}
+    <div class="col-12 col-lg-6">
+        <article class="uims-card h-100">
+            <div class="uims-card__head">
+                <div class="min-w-0"><p class="small text-muted mb-1">{{ r.internship.company.name }}</p>
+                    <h2 class="h5 mb-0"><a href="{% url 'internships:internship_detail' r.internship.pk %}">{{ r.internship.title }}</a></h2></div>
+                <div class="text-end"><div class="uims-kpi__value" style="font-size:1.5rem">{{ r.score|floatformat:0 }}</div><div class="caption text-muted">match score</div></div>
+            </div>
+            <div class="uims-progress mb-3"><div class="uims-progress__bar" style="width: {{ r.score|percent_width }}"></div></div>
+            {% if r.matched %}<p class="small mb-1"><strong>Matches:</strong> {% for t in r.matched %}<span class="uims-tag">{{ t }}</span>{% endfor %}</p>{% endif %}
+            {% if r.missing %}<p class="small mb-0 text-muted"><strong>Not in your profile:</strong> {{ r.missing|join:', ' }}</p>{% endif %}
+        </article>
+    </div>
+{% empty %}
+    <div class="col-12"><div class="uims-card">{% include 'partials/_empty.html' with text='No matching internships right now. Browse all open internships instead.' icon_name='sparkle' action_url='/internships/' action_label='Browse internships' %}</div></div>
+{% endfor %}
+</div>
+{% endblock %}

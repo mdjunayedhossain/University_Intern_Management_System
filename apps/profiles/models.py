@@ -5,6 +5,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 
+from apps.core.validators import validate_file_size
+
 DOCUMENT_EXTENSIONS = ['pdf', 'doc', 'docx']
 
 
@@ -27,7 +29,7 @@ class StudentProfile(models.Model):
     projects = models.TextField(blank=True)
     cv_file = models.FileField(
         'CV', upload_to='cvs/%Y/', blank=True,
-        validators=[FileExtensionValidator(DOCUMENT_EXTENSIONS)],
+        validators=[FileExtensionValidator(DOCUMENT_EXTENSIONS), validate_file_size],
     )
     public_profile_opt_in = models.BooleanField(
         default=False, help_text='Allow contact details and CGPA on the public intern page (NF11).'
@@ -128,7 +130,7 @@ class SupervisorAssignment(models.Model):
         CompanySupervisorProfile, on_delete=models.PROTECT, null=True, blank=True, related_name='assignments'
     )
     assigned_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='assignments_made'
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='assignments_made'
     )
     assigned_at = models.DateTimeField(auto_now_add=True)
     is_active = models.BooleanField(default=True)

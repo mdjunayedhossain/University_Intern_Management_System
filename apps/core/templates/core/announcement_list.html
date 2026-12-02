@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Announcements{% endblock %}
+{% block page_title %}Announcements{% endblock %}
+{% block page_subtitle %}Messages shown on dashboards for the chosen audience.{% endblock %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'core:announcement_create' %}">{% icon 'plus' %} New announcement</a>{% endblock %}
+{% block content %}
+<div class="uims-table-wrap"><div class="table-responsive"><table class="table uims-table table-hover">
+    <thead><tr><th>Title</th><th>Audience</th><th class="d-none d-md-table-cell">Published</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for a in announcements %}
+        <tr><td class="fw-medium">{{ a.title }}<div class="caption text-muted">{{ a.body|truncatechars:80 }}</div></td><td class="small">{{ a.get_audience_display }}</td>
+            <td class="d-none d-md-table-cell small">{{ a.published_at|date:'d M Y' }} · {{ a.published_by.get_full_name|default:'—' }}</td>
+            <td>{% if a.is_published %}{% status_pill 'PUBLISHED' 'Published' %}{% else %}{% status_pill 'DRAFT' 'Draft' %}{% endif %}</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'core:announcement_edit' a.pk %}">Edit</a></td></tr>
+    {% empty %}<tr><td colspan="5">{% include 'partials/_empty.html' with text='No announcements yet.' icon_name='megaphone' %}</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

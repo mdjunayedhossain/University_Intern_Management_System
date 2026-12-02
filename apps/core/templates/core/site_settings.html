@@ -1,0 +1,71 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Settings{% endblock %}
+{% block page_subtitle %}System configuration. Changes apply immediately and are recorded in the audit trail.{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12 col-xl-8">
+        <form method="post" novalidate>{% csrf_token %}
+            {% if form.non_field_errors %}<div class="uims-form-errors">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+            {% for section in sections %}
+            <section class="uims-card mb-4">
+                <h2 class="uims-card__title">{{ section.title }}</h2>
+                <p class="uims-card__sub mb-3">{{ section.text }}</p>
+                <div class="row g-3">
+                {% for field in section.fields %}
+                    <div class="{{ field.field.widget.attrs.col|default:'col-12' }}">
+                        {% if field.widget_type == 'checkbox' %}
+                            <div class="form-check form-switch uims-switch">
+                                {{ field }}
+                                <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                            </div>
+                        {% else %}
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="req" aria-hidden="true">*</span>{% endif %}</label>
+                            {{ field }}
+                            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                        {% endif %}
+                        {% for error in field.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                    </div>
+                {% endfor %}
+                </div>
+            </section>
+            {% endfor %}
+            <div class="uims-settings-bar">
+                <span class="small text-muted">{% if settings_obj.updated_by %}Last changed {{ settings_obj.updated_at|date:'d M Y, H:i' }} by {{ settings_obj.updated_by.get_full_name }}{% else %}Using default settings{% endif %}</span>
+                <button class="btn btn-primary" type="submit">Save settings</button>
+            </div>
+        </form>
+    </div>
+    <div class="col-12 col-xl-4">
+        <aside class="uims-card mb-4">
+            <h2 class="uims-card__title mb-3">Academic setup</h2>
+            <ul class="uims-list small">
+                <li><span><a href="{% url 'core:semester_list' %}">Semesters &amp; grading weights</a><span class="d-block caption text-muted">{{ semester_count }} semester{{ semester_count|pluralize }}{% if current_semester_obj %} · current: {{ current_semester_obj.name }}{% endif %}</span></span>{% icon 'chevron' 'text-muted' %}</li>
+                <li><span><a href="{% url 'accounts:department_list' %}">Departments</a><span class="d-block caption text-muted">Choices for registration and filters</span></span>{% icon 'chevron' 'text-muted' %}</li>
+                <li><span><a href="{% url 'profiles:supervisor_limits' %}">Supervisor limits</a><span class="d-block caption text-muted">Maximum students per supervisor</span></span>{% icon 'chevron' 'text-muted' %}</li>
+                <li><span><a href="{% url 'core:announcement_list' %}">Announcements</a><span class="d-block caption text-muted">Messages on dashboards</span></span>{% icon 'chevron' 'text-muted' %}</li>
+                <li><span><a href="{% url 'core:story_moderation' %}">Intern stories</a><span class="d-block caption text-muted">Public page moderation</span></span>{% icon 'chevron' 'text-muted' %}</li>
+            </ul>
+        </aside>
+        <aside class="uims-card mb-4">
+            <div class="uims-card__head"><h2 class="uims-card__title">AI provider</h2>{% if ai.remote %}{% status_pill 'ACTIVE' 'Connected' %}{% else %}{% status_pill 'CLOSED' 'Built-in' %}{% endif %}</div>
+            <dl class="uims-dl small">
+                <dt>Provider</dt><dd>{{ ai.provider|title }}</dd>
+                <dt>API key</dt><dd>{% if ai.key_configured %}Configured in .env{% else %}Not set{% endif %}</dd>
+                <dt>Model in use</dt><dd class="mono">{{ ai.model_in_use }}</dd>
+                {% if ai.cooling_down %}<dt>Status</dt><dd>{% status_pill 'ON_HOLD' 'Rate limited, using built-in for now' %}</dd>{% endif %}
+            </dl>
+            <p class="caption text-muted mt-3 mb-0">The provider and key are set in <code class="uims">.env</code> by the server administrator. If the chosen model is retired, the best available model is used automatically.</p>
+        </aside>
+        <aside class="uims-card">
+            <h2 class="uims-card__title mb-3">Server</h2>
+            <dl class="uims-dl small">
+                <dt>Database</dt><dd>{{ db_engine }}</dd>
+                <dt>Email</dt><dd>{{ email_backend }}</dd>
+            </dl>
+            <p class="caption text-muted mt-3 mb-0">Database, email account and secrets are configured in <code class="uims">.env</code>.</p>
+        </aside>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}{{ proposal.title }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% if request.user.is_student %}{% url 'proposals:my_proposals' %}{% else %}{% url 'proposals:queue' %}{% endif %}">Proposals</a></li><li class="breadcrumb-item active">Version {{ proposal.version }}</li>{% endblock %}
+{% block page_title %}{{ proposal.title }}{% endblock %}
+{% block page_subtitle %}{{ proposal.student.user.get_full_name }} · version {{ proposal.version }} · submitted {{ proposal.submitted_at|date:'d M Y, H:i' }}{% endblock %}
+{% block page_actions %}{% status_pill proposal.status proposal.get_status_display %}
+{% if request.user.is_student and proposal.status == 'REVISION' and not newer %}<a class="btn btn-primary" href="{% url 'proposals:proposal_revise' proposal.pk %}">Submit revised proposal</a>{% endif %}{% endblock %}
+{% block content %}
+{% if newer %}<div class="uims-notice uims-notice--info mb-3">{% icon 'info' %}<span>A newer version exists: <a href="{% url 'proposals:proposal_detail' newer.pk %}">version {{ newer.version }}</a>.</span></div>{% endif %}
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <section class="uims-card mb-4">
+            <h2 class="uims-card__title mb-3">Description</h2>
+            <p class="text-pre">{{ proposal.description }}</p>
+            {% if proposal.file %}<a class="btn btn-sm btn-outline-secondary" href="{% file_url 'proposal' proposal %}">{% icon 'download' %} Download proposal file</a>{% endif %}
+        </section>
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">Supervisor comments</h2>
+            <ul class="uims-list">
+                {% for r in proposal.reviews.all %}
+                <li class="d-block"><div class="d-flex justify-content-between gap-2"><strong class="small">{{ r.reviewer.get_full_name }}</strong>{% status_pill r.decision r.get_decision_display %}</div>
+                    <p class="small text-pre mb-0 mt-1">{{ r.comments|default:'No comment.' }}</p><span class="caption text-muted">{{ r.reviewed_at|date:'d M Y, H:i' }}</span></li>
+                {% empty %}<li class="text-muted small">No decision yet.</li>{% endfor %}
+            </ul>
+        </section>
+    </div>
+    <div class="col-12 col-lg-4">
+        {% if can_review %}
+        <form method="post" action="{% url 'proposals:review' proposal.pk %}" class="uims-card mb-4">{% csrf_token %}
+            <h2 class="uims-card__title mb-3">Your decision</h2>
+            <label class="form-label" for="id_comments">Comment</label>
+            <textarea class="form-control" name="comments" id="id_comments" rows="4" placeholder="Feedback for the student"></textarea>
+            <div class="form-text">Required when you reject or request a revision.</div>
+            <div class="d-grid gap-2 mt-3">
+                <button class="btn btn-success" type="submit" name="decision" value="APPROVED" data-confirm="Approve this proposal? The student is notified by dashboard and email.">Approve</button>
+                <button class="btn btn-outline-primary" type="submit" name="decision" value="REVISION">Request revision</button>
+                <button class="btn btn-outline-danger" type="submit" name="decision" value="REJECTED" data-confirm="Reject this proposal? The student is notified and can submit a new one.">Reject</button>
+            </div>
+        </form>
+        {% endif %}
+        <aside class="uims-card">
+            <h2 class="uims-card__title mb-3">Version history</h2>
+            <ul class="uims-list small">
+                {% if newer %}<li><a href="{% url 'proposals:proposal_detail' newer.pk %}">Version {{ newer.version }}</a>{% status_pill newer.status newer.get_status_display %}</li>{% endif %}
+                {% for v in versions %}<li><span>{% if v.pk == proposal.pk %}<strong>Version {{ v.version }}</strong>{% else %}<a href="{% url 'proposals:proposal_detail' v.pk %}">Version {{ v.version }}</a>{% endif %}<span class="d-block caption text-muted">{{ v.submitted_at|date:'d M Y' }}</span></span>{% status_pill v.status v.get_status_display %}</li>{% endfor %}
+            </ul>
+        </aside>
+    </div>
+</div>
+{% endblock %}

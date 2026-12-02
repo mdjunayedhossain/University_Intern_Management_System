@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Announcement{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'core:announcement_list' %}">Announcements</a></li><li class="breadcrumb-item active">{% if announcement %}Edit{% else %}New{% endif %}</li>{% endblock %}
+{% block page_title %}{% if announcement %}Edit announcement{% else %}New announcement{% endif %}{% endblock %}
+{% block content %}
+<form method="post" class="uims-card" style="max-width:760px" novalidate>{% csrf_token %}
+    {% include 'partials/_form_fields.html' with form=form %}
+    <div class="d-flex justify-content-end gap-2 mt-4"><a class="btn btn-outline-secondary" href="{% url 'core:announcement_list' %}">Cancel</a><button class="btn btn-primary" type="submit">Save</button></div>
+</form>
+{% endblock %}

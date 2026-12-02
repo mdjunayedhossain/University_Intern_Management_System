@@ -1,0 +1,79 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}{{ student.user.get_full_name }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">{{ student.user.get_full_name }}</li>{% endblock %}
+{% block page_title %}{{ student.user.get_full_name }}{% endblock %}
+{% block page_subtitle %}<span class="mono">{{ student.student_id }}</span> · {{ student.department }}{% if student.batch %} · Batch {{ student.batch }}{% endif %}{% endblock %}
+{% block page_actions %}{% status_pill student.status student.get_status_display %}
+{% if request.user.is_uims_admin %}<a class="btn btn-outline-secondary" href="{% url 'profiles:assignment_edit' student.pk %}">Supervisors</a>{% endif %}
+{% if full_access and request.user.is_university_supervisor and placement %}<a class="btn btn-primary" href="{% url 'evaluations:grade_student' placement.pk %}">Grade</a>{% endif %}{% endblock %}
+{% block content %}
+{% if full_access %}<div class="mb-4">{% journey_rail rail %}</div>{% endif %}
+<div class="row g-4">
+    <div class="col-12 col-lg-5">
+        <section class="uims-card mb-4">
+            <h2 class="uims-card__title mb-3">Profile</h2>
+            <dl class="uims-dl">
+                <dt>CGPA</dt><dd class="tabular">{{ student.cgpa|default:'—' }}</dd>
+                <dt>Skills</dt><dd>{% for s in student.skills|split_tags %}<span class="uims-tag">{{ s }}</span>{% empty %}—{% endfor %}</dd>
+                <dt>Projects</dt><dd class="text-pre">{{ student.projects|default:'—' }}</dd>
+                <dt>CV</dt><dd>{% if student.cv_file %}<a href="{% file_url 'cv' student %}">{% icon 'download' %} Download CV</a>{% else %}<span class="text-muted">Not uploaded</span>{% endif %}</dd>
+                {% if full_access %}<dt>Email</dt><dd>{{ student.user.email }}</dd><dt>Phone</dt><dd>{{ student.user.phone|default:'—' }}</dd>{% endif %}
+            </dl>
+        </section>
+        {% if full_access %}
+        <section class="uims-card mb-4">
+            <h2 class="uims-card__title mb-3">Placement</h2>
+            {% if placement %}
+            <dl class="uims-dl">
+                <dt>Internship</dt><dd>{{ placement.internship.title }}</dd>
+                <dt>Company</dt><dd>{{ placement.internship.company }}</dd>
+                <dt>Period</dt><dd class="tabular">{{ placement.start_date|date:'d M Y' }} – {{ placement.end_date|date:'d M Y' }}</dd>
+                <dt>Status</dt><dd>{% status_pill placement.status placement.get_status_display %}</dd>
+                <dt>University supervisor</dt><dd>{{ assignment.university_supervisor|default:'Not assigned' }}</dd>
+                <dt>Company supervisor</dt><dd>{{ assignment.company_supervisor.user.get_full_name|default:'Not assigned' }}</dd>
+            </dl>
+            <div class="uims-divider"></div>
+            <div class="small mb-1 d-flex justify-content-between"><span>Tasks reviewed</span><span class="tabular">{{ progress.tasks_reviewed }} / {{ progress.tasks_total }}</span></div>
+            <div class="uims-progress mb-3"><div class="uims-progress__bar" style="width: {{ progress.task_percent }}%"></div></div>
+            <div class="small mb-1 d-flex justify-content-between"><span>Time elapsed</span><span class="tabular">{{ progress.days_elapsed }} / {{ progress.days_total }} days</span></div>
+            <div class="uims-progress"><div class="uims-progress__bar" style="width: {{ progress.time_percent }}%"></div></div>
+            {% else %}<p class="text-muted mb-0">Not placed in an internship yet.</p>{% endif %}
+        </section>
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">Grades</h2>
+            {% if evaluations %}
+            <ul class="uims-list small">{% for e in evaluations %}<li><span>{{ e.component.get_component_display }}</span><span class="tabular mono">{{ e.marks }}</span></li>{% endfor %}</ul>
+            {% if final_grade %}<p class="mt-3 mb-0"><strong class="tabular">{{ final_grade.total_percentage }}%</strong> {% status_pill final_grade.grade_level final_grade.grade_level %}</p>{% endif %}
+            {% else %}<p class="text-muted mb-0">No marks entered yet.</p>{% endif %}
+        </section>
+        {% endif %}
+    </div>
+    {% if full_access %}
+    <div class="col-12 col-lg-7">
+        <section class="uims-card mb-4">
+            <h2 class="uims-card__title mb-3">Proposals</h2>
+            <ul class="uims-list small">
+                {% for p in proposals %}<li><a href="{% url 'proposals:proposal_detail' p.pk %}">{{ p.title }} <span class="text-muted">v{{ p.version }}</span></a>{% status_pill p.status p.get_status_display %}</li>
+                {% empty %}<li class="text-muted">No proposal submitted yet.</li>{% endfor %}
+            </ul>
+        </section>
+        <section class="uims-card mb-4">
+            <h2 class="uims-card__title mb-3">Recent submissions</h2>
+            <ul class="uims-list small">
+                {% for s in submissions %}<li><span><a href="{% url 'tasks:submission_detail' s.pk %}">{% if s.task %}{{ s.task.title }}{% else %}Daily log{% endif %}</a>
+                    <span class="d-block caption text-muted">{{ s.submitted_at|date:'d M Y, H:i' }} · {{ s.reviews.all|length }} review{{ s.reviews.all|length|pluralize }}</span></span>
+                    {% if s.is_late %}{% status_pill 'LATE' 'Late' %}{% else %}{% status_pill 'ON TIME' 'On time' %}{% endif %}</li>
+                {% empty %}<li class="text-muted">No submissions yet.</li>{% endfor %}
+            </ul>
+        </section>
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">Meetings</h2>
+            <ul class="uims-list small">
+                {% for m in meetings %}<li><span><a href="{% url 'meetings:meeting_detail' m.pk %}">{{ m.title }}</a><span class="d-block caption text-muted">{{ m.scheduled_at|date:'d M Y, H:i' }} · {{ m.organizer }}</span></span>{% status_pill m.status m.get_status_display %}</li>
+                {% empty %}<li class="text-muted">No meetings yet.</li>{% endfor %}
+            </ul>
+        </section>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

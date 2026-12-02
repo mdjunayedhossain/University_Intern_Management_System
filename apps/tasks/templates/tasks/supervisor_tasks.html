@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Tasks{% endblock %}
+{% block page_title %}Tasks{% endblock %}
+{% block page_subtitle %}Weekly tasks you assigned and the work waiting for your review.{% endblock %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'tasks:review_queue' %}">Review queue</a>
+<a class="btn btn-primary" href="{% url 'tasks:task_create' %}">{% icon 'plus' %} Assign task</a>{% endblock %}
+{% block content %}
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table table-hover">
+    <thead><tr><th>Task</th><th>Student</th><th class="d-none d-md-table-cell">Deadline</th><th>Submissions</th><th></th></tr></thead>
+    <tbody>
+    {% for t in tasks %}
+        <tr>
+            <td class="fw-medium">{{ t.title }}<div class="caption text-muted">{{ t.instructions|truncatechars:70 }}</div></td>
+            <td class="small">{{ t.placement.student.user.get_full_name }}</td>
+            <td class="d-none d-md-table-cell small tabular">{{ t.deadline|date:'d M Y, H:i' }}{% if t.deadline < now and not t.submission_count %} {% status_pill 'OVERDUE' 'Overdue' %}{% endif %}</td>
+            <td class="tabular">{{ t.submission_count }}</td>
+            <td class="text-end">{% if t.submission_count %}{% if t.reviewed %}{% status_pill 'REVIEWED' 'Reviewed' %}{% else %}<a class="btn btn-sm btn-primary" href="{% url 'tasks:review_queue' %}">Review</a>{% endif %}{% endif %}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="5">{% include 'partials/_empty.html' with text='You have not assigned any tasks yet.' icon_name='check' action_url='/tasks/supervise/new/' action_label='Assign the first task' %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}

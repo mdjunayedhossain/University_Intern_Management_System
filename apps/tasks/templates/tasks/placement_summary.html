@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}AI work summary{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'profiles:student_detail' placement.student.pk %}">{{ placement.student.user.get_full_name }}</a></li><li class="breadcrumb-item active">AI summary</li>{% endblock %}
+{% block page_title %}Work summary{% endblock %}
+{% block page_subtitle %}{{ placement.student.user.get_full_name }} · {{ placement.internship.title }}{% endblock %}
+{% block page_actions %}{% ai_badge %}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12 col-lg-5">
+        {% if ai_enabled %}
+        <form method="post" class="uims-card mb-4">{% csrf_token %}
+            <h2 class="uims-card__title mb-1">Summarise a period</h2>
+            <p class="uims-card__sub mb-3">AI reads the submissions in the period and writes a short summary to speed up your review.</p>
+            {% include 'partials/_form_fields.html' with form=form %}
+            <button class="btn btn-primary mt-3" type="submit">{% icon 'sparkle' %} Create summary</button>
+        </form>
+        {% else %}<div class="uims-notice uims-notice--info mb-4">{% icon 'info' %}<span>AI summaries are turned off on this server.</span></div>{% endif %}
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">Submissions</h2>
+            <ul class="uims-list small">{% for s in submissions %}<li><a href="{% url 'tasks:submission_detail' s.pk %}">{% if s.task %}{{ s.task.title }}{% else %}Daily log{% endif %}</a><span class="text-muted tabular">{{ s.submitted_at|date:'d M' }}</span></li>{% empty %}<li class="text-muted">No submissions yet.</li>{% endfor %}</ul>
+        </section>
+    </div>
+    <div class="col-12 col-lg-7">
+        {% for s in summaries %}
+        <article class="uims-ai-panel mb-3">
+            <div class="uims-ai-panel__head"><strong class="small">{{ s.generated_at|date:'d M Y, H:i' }} · {{ s.requested_by.get_full_name }}</strong>{% ai_badge %}</div>
+            <p class="small text-pre">{{ s.summary_text }}</p>
+            <p class="caption text-muted mb-0">Model: {{ s.model_name }}. Check this against the submissions before using it.</p>
+        </article>
+        {% empty %}
+        <div class="uims-card">{% include 'partials/_empty.html' with text='No AI summaries yet. Choose a period and create one.' icon_name='sparkle' %}</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

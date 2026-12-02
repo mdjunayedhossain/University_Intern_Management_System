@@ -1,7 +1,12 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.utils import timezone
+
+from apps.core.validators import validate_file_size
+
+SUBMISSION_EXTENSIONS = ['pdf', 'doc', 'docx', 'txt', 'zip', 'png', 'jpg', 'jpeg', 'ppt', 'pptx', 'xlsx', 'csv']
 
 
 class Task(models.Model):
@@ -32,7 +37,10 @@ class TaskSubmission(models.Model):
     placement = models.ForeignKey('internships.Placement', on_delete=models.CASCADE, related_name='submissions')
     task = models.ForeignKey(Task, on_delete=models.SET_NULL, null=True, blank=True, related_name='submissions')
     description = models.TextField()
-    file = models.FileField(upload_to='task_submissions/%Y/', blank=True)
+    file = models.FileField(
+        upload_to='task_submissions/%Y/', blank=True,
+        validators=[FileExtensionValidator(SUBMISSION_EXTENSIONS), validate_file_size],
+    )
     submitted_at = models.DateTimeField(default=timezone.now)
     is_late = models.BooleanField(default=False)  # BR3
 

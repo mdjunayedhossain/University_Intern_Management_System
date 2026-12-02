@@ -1,0 +1,63 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Overview{% endblock %}
+{% block page_subtitle %}{{ request.user.get_full_name }} · {% if placement %}{{ placement.internship.title }} at {{ placement.internship.company }}{% else %}not placed yet{% endif %}{% endblock %}
+{% block page_actions %}{% status_pill student.status student.get_status_display %}{% endblock %}
+{% block content %}
+<div class="mb-4">{% journey_rail rail %}</div>
+<div class="row g-3 uims-stagger">
+    <div class="col-12 col-md-6 col-xl-4" style="--i:0">
+        <section class="uims-card h-100">
+            <div class="uims-card__head"><h2 class="uims-card__title">My internship</h2><a class="small" href="{% url 'evaluations:student_result' %}">Results</a></div>
+            {% if placement %}
+            <dl class="uims-dl small">
+                <dt>Company</dt><dd>{{ placement.internship.company }}</dd>
+                <dt>Period</dt><dd class="tabular">{{ placement.start_date|date:'d M' }} – {{ placement.end_date|date:'d M Y' }}</dd>
+                <dt>Supervisors</dt><dd>{{ assignment.university_supervisor|default:'Not assigned yet' }}{% if assignment.company_supervisor %}<br>{{ assignment.company_supervisor.user.get_full_name }}{% endif %}</dd>
+            </dl>
+            <div class="small d-flex justify-content-between mt-3 mb-1"><span>Time elapsed</span><span class="tabular">{{ rail.progress.time_percent }}%</span></div>
+            <div class="uims-progress"><div class="uims-progress__bar" style="width: {{ rail.progress.time_percent }}%"></div></div>
+            {% else %}
+            <p class="small text-muted">You are not placed yet.</p>
+            <div class="d-flex flex-wrap gap-2"><a class="btn btn-sm uims-btn-accent" href="{% url 'internships:recommended' %}">See recommendations</a><a class="btn btn-sm btn-outline-secondary" href="{% url 'internships:search' %}">Search all</a></div>
+            {% endif %}
+        </section>
+    </div>
+    <div class="col-12 col-md-6 col-xl-4" style="--i:1">
+        <section class="uims-card h-100">
+            <div class="uims-card__head"><h2 class="uims-card__title">Next deadlines</h2><a class="small" href="{% url 'tasks:student_tasks' %}">All tasks</a></div>
+            <ul class="uims-list small">
+                {% for t in deadlines %}<li><span class="min-w-0">{{ t.title }}<span class="d-block caption text-muted tabular">{{ t.deadline|date:'D d M, H:i' }}</span></span>{% if t.deadline < now %}{% status_pill 'OVERDUE' 'Overdue' %}{% else %}<a class="btn btn-sm btn-outline-primary" href="{% url 'tasks:submission_create' %}?task={{ t.pk }}">Submit</a>{% endif %}</li>
+                {% empty %}<li class="text-muted">Nothing due right now.</li>{% endfor %}
+            </ul>
+        </section>
+    </div>
+    <div class="col-12 col-md-6 col-xl-4" style="--i:2">
+        <section class="uims-card h-100">
+            <div class="uims-card__head"><h2 class="uims-card__title">Proposal</h2><a class="small" href="{% url 'proposals:my_proposals' %}">Open</a></div>
+            {% if proposal %}<p class="mb-2"><a href="{% url 'proposals:proposal_detail' proposal.pk %}">{{ proposal.title }}</a></p>{% status_pill proposal.status proposal.get_status_display %}<span class="caption text-muted ms-1">version {{ proposal.version }}</span>
+            {% else %}<p class="small text-muted mb-0">No proposal yet.{% if assignment %} <a href="{% url 'proposals:proposal_create' %}">Submit one</a>.{% endif %}</p>{% endif %}
+        </section>
+    </div>
+    <div class="col-12 col-md-6 col-xl-4" style="--i:3">{% include 'core/_meetings_card.html' %}</div>
+    <div class="col-12 col-md-6 col-xl-4" style="--i:4">
+        <section class="uims-card h-100">
+            <div class="uims-card__head"><h2 class="uims-card__title">Applications</h2><a class="small" href="{% url 'internships:my_applications' %}">All</a></div>
+            <ul class="uims-list small">
+                {% for a in applications %}<li><span class="min-w-0">{{ a.internship.title }}<span class="d-block caption text-muted">{{ a.internship.company.name }}</span></span>{% status_pill a.status a.get_status_display %}</li>
+                {% empty %}<li class="text-muted">No applications yet.</li>{% endfor %}
+            </ul>
+        </section>
+    </div>
+    <div class="col-12 col-md-6 col-xl-4" style="--i:5">
+        <section class="uims-card h-100">
+            <div class="uims-card__head"><h2 class="uims-card__title">Latest notifications</h2><a class="small" href="{% url 'notifications:list' %}">All</a></div>
+            <ul class="uims-list small">
+                {% for n in latest_notifications|slice:':4' %}<li><a class="{% if n.is_read %}text-ink{% else %}fw-semibold{% endif %}" href="{% url 'notifications:open' n.pk %}">{{ n.title }}</a><span class="caption text-muted text-nowrap">{{ n.created_at|timesince }}</span></li>
+                {% empty %}<li class="text-muted">No notifications yet.</li>{% endfor %}
+            </ul>
+        </section>
+    </div>
+</div>
+<div class="mt-4">{% include 'core/_announcements.html' %}</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{% if previous %}Revise proposal{% else %}Submit proposal{% endif %}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'proposals:my_proposals' %}">Proposal</a></li><li class="breadcrumb-item active">{% if previous %}Revise{% else %}New{% endif %}</li>{% endblock %}
+{% block page_title %}{% if previous %}Submit revised proposal{% else %}Submit a project proposal{% endif %}{% endblock %}
+{% block page_subtitle %}{% if previous %}Version {{ previous.version|add:1 }} of "{{ previous.title }}". If you do not upload a new file, the previous file is kept.{% else %}Your university supervisor reviews it and you are notified of the decision.{% endif %}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12 col-xl-8">
+        <form method="post" enctype="multipart/form-data" class="uims-card" novalidate>{% csrf_token %}
+            {% include 'partials/_form_fields.html' with form=form %}
+            <div class="d-flex justify-content-end gap-2 mt-4"><a class="btn btn-outline-secondary" href="{% url 'proposals:my_proposals' %}">Cancel</a><button class="btn btn-primary" type="submit">Submit proposal</button></div>
+        </form>
+    </div>
+    {% if previous %}
+    <div class="col-12 col-xl-4">
+        <aside class="uims-card">
+            <h2 class="uims-card__title mb-2">Supervisor feedback</h2>
+            {% for r in previous.reviews.all %}<p class="small mb-2"><strong>{{ r.get_decision_display }}</strong> · {{ r.reviewed_at|date:'d M Y' }}</p><p class="small text-pre">{{ r.comments }}</p>{% endfor %}
+        </aside>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

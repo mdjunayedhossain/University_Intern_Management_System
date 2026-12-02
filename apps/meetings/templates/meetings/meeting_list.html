@@ -1,0 +1,58 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Meetings{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'meetings:calendar' %}">Meetings &amp; Calendar</a></li><li class="breadcrumb-item active">Meetings</li>{% endblock %}
+{% block page_title %}Meetings{% endblock %}
+{% block page_subtitle %}{% if request.user.is_student %}Ask a supervisor for help and confirm meeting times.{% else %}Meeting requests from your students and meetings you organised.{% endif %}{% endblock %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'meetings:calendar' %}">{% icon 'calendar' %} Calendar</a>
+{% if request.user.is_student %}<a class="btn btn-primary" href="{% url 'meetings:request_create' %}">{% icon 'plus' %} Request meeting</a>
+{% else %}<a class="btn btn-primary" href="{% url 'meetings:schedule' %}">{% icon 'plus' %} Schedule meeting</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <section class="uims-card mb-4">
+            <h2 class="uims-card__title mb-3">Upcoming meetings</h2>
+            <ul class="uims-list">
+            {% for m in upcoming %}
+                <li><span class="min-w-0"><a class="fw-medium" href="{% url 'meetings:meeting_detail' m.pk %}">{{ m.title }}</a>
+                    <span class="d-block caption text-muted">{{ m.scheduled_at|date:'D d M Y, H:i' }} · {{ m.get_platform_display }} · {% if request.user.is_student %}{{ m.organizer.get_full_name }}{% else %}{{ m.student.user.get_full_name }}{% endif %}</span></span>
+                    {% status_pill m.status m.get_status_display %}</li>
+            {% empty %}<li class="d-block">{% include 'partials/_empty.html' with text='No upcoming meetings.' icon_name='calendar' %}</li>{% endfor %}
+            </ul>
+        </section>
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">Past and cancelled</h2>
+            <ul class="uims-list small">
+            {% for m in past %}<li><a href="{% url 'meetings:meeting_detail' m.pk %}">{{ m.title }} <span class="text-muted">{{ m.scheduled_at|date:'d M Y' }}</span></a>{% status_pill m.status m.get_status_display %}</li>
+            {% empty %}<li class="text-muted">Nothing here yet.</li>{% endfor %}
+            </ul>
+        </section>
+    </div>
+    <div class="col-12 col-xl-5">
+        <section class="uims-card mb-4">
+            <h2 class="uims-card__title mb-3">{% if request.user.is_student %}My pending requests{% else %}Requests waiting for you{% endif %}</h2>
+            <ul class="uims-list">
+            {% for r in pending_requests %}
+                <li class="d-block">
+                    <div class="d-flex justify-content-between gap-2"><strong class="small">{% if request.user.is_student %}To {{ r.supervisor.get_full_name }}{% else %}{{ r.student.user.get_full_name }}{% endif %}</strong><span class="caption text-muted">{{ r.requested_at|date:'d M' }}</span></div>
+                    <p class="small mb-2 mt-1">{{ r.reason|truncatechars:180 }}</p>
+                    {% if r.preferred_time %}<p class="caption text-muted mb-2">Preferred: {{ r.preferred_time|date:'d M Y, H:i' }}</p>{% endif %}
+                    {% if request.user.is_student %}
+                        <form method="post" action="{% url 'meetings:request_cancel' r.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Cancel request</button></form>
+                    {% else %}
+                        <div class="d-flex flex-wrap gap-2"><a class="btn btn-sm btn-primary" href="{% url 'meetings:schedule' %}?request={{ r.pk }}">Schedule</a>
+                        <form method="post" action="{% url 'meetings:request_decline' r.pk %}" class="d-flex gap-2">{% csrf_token %}
+                            <label class="visually-hidden" for="dn-{{ r.pk }}">Note</label><input class="form-control form-control-sm" id="dn-{{ r.pk }}" name="note" placeholder="Note (optional)">
+                            <button class="btn btn-sm btn-outline-danger" type="submit" data-confirm="Decline this meeting request?">Decline</button></form></div>
+                    {% endif %}
+                </li>
+            {% empty %}<li class="small text-muted">No pending requests.</li>{% endfor %}
+            </ul>
+        </section>
+        {% if other_requests %}
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">Earlier requests</h2>
+            <ul class="uims-list small">{% for r in other_requests %}<li><span>{% if request.user.is_student %}{{ r.supervisor.get_full_name }}{% else %}{{ r.student.user.get_full_name }}{% endif %} · {{ r.requested_at|date:'d M' }}</span>{% status_pill r.status r.get_status_display %}</li>{% endfor %}</ul>
+        </section>{% endif %}
+    </div>
+</div>
+{% endblock %}

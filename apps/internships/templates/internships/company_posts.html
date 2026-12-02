@@ -1,0 +1,37 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Internship posts{% endblock %}
+{% block page_title %}Internship posts{% endblock %}
+{% block page_subtitle %}Draft, publish and close your company's internships.{% endblock %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'internships:post_create' %}">{% icon 'plus' %} New post</a>{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-sm {% if not status %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="{% url 'internships:company_posts' %}">All</a>
+    {% for value, label in statuses %}<a class="btn btn-sm {% if status == value %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?status={{ value }}">{{ label }}</a>{% endfor %}
+</div>
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table table-hover">
+    <thead><tr><th>Post</th><th class="d-none d-md-table-cell">Field</th><th>Applicants</th><th class="d-none d-lg-table-cell">Places filled</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for p in posts %}
+        <tr>
+            <td><a class="fw-medium" href="{% url 'internships:internship_detail' p.pk %}">{{ p.title }}</a>
+                <div class="caption text-muted">{{ p.location }} · {{ p.duration_weeks }} weeks{% if p.application_deadline %} · apply by {{ p.application_deadline|date:'d M Y' }}{% endif %}</div></td>
+            <td class="d-none d-md-table-cell small">{{ p.field }}</td>
+            <td class="tabular"><a href="{% url 'internships:company_applicants' %}?internship={{ p.pk }}&status=ALL">{{ p.applicant_count }}</a></td>
+            <td class="d-none d-lg-table-cell tabular">{{ p.selected_count }} / {{ p.slots }}</td>
+            <td>{% status_pill p.status p.get_status_display %}</td>
+            <td><div class="row-actions">
+                {% if p.status != 'CLOSED' %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'internships:post_edit' p.pk %}">Edit</a>{% endif %}
+                {% if p.status == 'DRAFT' %}
+                <form method="post" action="{% url 'internships:post_status' p.pk 'open' %}">{% csrf_token %}<button class="btn btn-sm btn-primary" type="submit">Publish</button></form>
+                {% elif p.status == 'OPEN' %}
+                <form method="post" action="{% url 'internships:post_status' p.pk 'closed' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" data-confirm="Close {{ p.title }}? Students can no longer apply, and the post cannot be reopened.">Close</button></form>
+                {% endif %}
+            </div></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6">{% include 'partials/_empty.html' with text='No internship posts yet.' icon_name='briefcase' action_url='/internships/posts/new/' action_label='Create the first post' %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}

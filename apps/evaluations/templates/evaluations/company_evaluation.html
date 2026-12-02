@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Final evaluation{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'internships:company_interns' %}">Interns</a></li><li class="breadcrumb-item active">{{ placement.student.user.get_full_name }}</li>{% endblock %}
+{% block page_title %}Final evaluation{% endblock %}
+{% block page_subtitle %}{{ placement.student.user.get_full_name }} · {{ placement.internship.title }} · {{ placement.start_date|date:'d M Y' }} – {{ placement.end_date|date:'d M Y' }}{% endblock %}
+{% block page_actions %}{% status_pill placement.status placement.get_status_display %}{% endblock %}
+{% block content %}
+<section class="mb-4">{% include 'evaluations/_grade_table.html' %}</section>
+<div class="row g-4">
+    <div class="col-12 col-xl-8">
+        {% if closed %}
+            <div class="uims-notice uims-notice--info mb-4">{% icon 'info' %}<span>This internship is closed; the evaluation is read-only.</span></div>
+        {% else %}
+        <form method="post" class="uims-card mb-4" novalidate>{% csrf_token %}
+            <div class="uims-card__head"><h2 class="uims-card__title">{% if evaluation %}Update evaluation{% else %}Submit final evaluation{% endif %}</h2><span id="grade-company_supervisor" class="uims-pill" hidden aria-live="polite"></span></div>
+            {% include 'partials/_form_fields.html' with form=form %}
+            <button class="btn btn-primary mt-3" type="submit">Save evaluation</button>
+        </form>
+        {% endif %}
+        <section class="uims-card">
+            <div class="uims-card__head"><h2 class="uims-card__title">Completion certificate</h2>{% if certificate %}{% status_pill 'ISSUED' 'Issued' %}{% endif %}</div>
+            {% if certificate %}
+                <p class="small mb-2">Certificate <span class="mono">{{ certificate.certificate_no }}</span> issued {{ certificate.issued_at|date:'d M Y' }} by {{ certificate.issued_by.get_full_name }}.</p>
+                <a class="btn btn-outline-primary" href="{% file_url 'certificate' certificate %}">{% icon 'download' %} Download PDF</a>
+            {% elif evaluation and placement.status != 'TERMINATED' %}
+                <p class="small text-muted">Generates a PDF certificate that the student, supervisors and admin can download.</p>
+                <form method="post" action="{% url 'evaluations:certificate_issue' placement.pk %}">{% csrf_token %}
+                    <button class="btn uims-btn-accent" type="submit" data-confirm="Issue the completion certificate for {{ placement.student.user.get_full_name }}? It cannot be changed afterwards.">{% icon 'award' %} Issue certificate</button></form>
+            {% else %}<p class="small text-muted mb-0">Available after you submit the final evaluation.</p>{% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Users{% endblock %}
+{% block page_title %}Users{% endblock %}
+{% block page_subtitle %}{% if pending_count %}{{ pending_count }} account{{ pending_count|pluralize }} waiting for approval.{% else %}No accounts are waiting for approval.{% endif %}{% endblock %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'accounts:department_list' %}">Departments</a>
+<a class="btn btn-primary" href="{% qs status='PENDING' page='' %}">Show pending</a>{% endblock %}
+{% block content %}
+<form method="get" class="uims-filters">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4"><label class="visually-hidden" for="{{ filter_form.q.id_for_label }}">Search</label>{{ filter_form.q }}</div>
+        <div class="col-6 col-md-2"><label class="visually-hidden" for="{{ filter_form.role.id_for_label }}">Role</label>{{ filter_form.role }}</div>
+        <div class="col-6 col-md-2"><label class="visually-hidden" for="{{ filter_form.status.id_for_label }}">Status</label>{{ filter_form.status }}</div>
+        <div class="col-8 col-md-2"><label class="visually-hidden" for="{{ filter_form.department.id_for_label }}">Department</label>{{ filter_form.department }}</div>
+        <div class="col-4 col-md-2 d-flex gap-2"><button class="btn btn-primary btn-sm flex-fill" type="submit">Filter</button>
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'accounts:user_list' %}">Clear</a></div>
+    </div>
+</form>
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table table-hover">
+    <thead><tr><th>Name</th><th>Role</th><th class="d-none d-md-table-cell">Details</th><th class="d-none d-lg-table-cell">Registered</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+        <tr>
+            <td><div class="d-flex align-items-center gap-2">{% avatar u 'sm' %}<div class="min-w-0"><a href="{% url 'accounts:user_detail' u.pk %}" class="fw-medium">{{ u.get_full_name|default:u.username }}</a><div class="caption text-muted">{{ u.email }}</div></div></div></td>
+            <td>{{ u.get_role_display }}</td>
+            <td class="d-none d-md-table-cell small">
+                {% if u.role == 'STUDENT' and u.student_profile %}<span class="mono">{{ u.student_profile.student_id }}</span> · {{ u.student_profile.department.code }}
+                {% elif u.role == 'UNIVERSITY_SUPERVISOR' and u.university_supervisor_profile %}{{ u.university_supervisor_profile.department.code }}
+                {% elif u.role == 'COMPANY_SUPERVISOR' and u.company_supervisor_profile %}{{ u.company_supervisor_profile.company }} {% status_pill u.company_supervisor_profile.company.access_status u.company_supervisor_profile.company.get_access_status_display %}{% else %}—{% endif %}
+            </td>
+            <td class="d-none d-lg-table-cell small nowrap">{{ u.date_joined|date:'d M Y' }}</td>
+            <td>{% if not u.is_active %}{% status_pill 'DEACTIVATED' 'Deleted' %}{% else %}{% status_pill u.approval_status u.get_approval_status_display %}{% endif %}</td>
+            <td><div class="row-actions">
+                {% if u.is_active and u.approval_status == 'PENDING' and u != request.user %}
+                <form method="post" action="{% url 'accounts:user_action' u.pk 'approve' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="btn btn-sm btn-success" type="submit">Approve</button></form>
+                <form method="post" action="{% url 'accounts:user_action' u.pk 'reject' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="btn btn-sm btn-outline-danger" type="submit" data-confirm="Reject the registration of {{ u.get_full_name|default:u.username }}? They will not be able to log in.">Reject</button></form>
+                {% endif %}
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:user_detail' u.pk %}">Open</a>
+            </div></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6">{% include 'partials/_empty.html' with text='No users match these filters.' icon_name='users' %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% include 'partials/_pagination.html' %}
+{% endblock %}

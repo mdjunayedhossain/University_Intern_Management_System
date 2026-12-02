@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Supervisor limits{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'profiles:assignments' %}">Assignments</a></li><li class="breadcrumb-item active">Supervisor limits</li>{% endblock %}
+{% block page_title %}Supervisor limits{% endblock %}
+{% block page_subtitle %}Maximum number of students each university supervisor can have (BR8).{% endblock %}
+{% block content %}
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table">
+    <thead><tr><th>Supervisor</th><th>Department</th><th>Active students</th><th>Limit</th></tr></thead>
+    <tbody>
+    {% for s in supervisors %}
+        <tr>
+            <td>{{ s.user.get_full_name }}<div class="caption text-muted">{{ s.designation }}</div></td>
+            <td>{{ s.department.code }}</td>
+            <td class="tabular">{{ s.active }}</td>
+            <td><form method="post" action="{% url 'profiles:supervisor_limit_update' s.pk %}" class="d-flex gap-2" style="max-width:220px">{% csrf_token %}
+                <label class="visually-hidden" for="lim-{{ s.pk }}">Limit for {{ s.user.get_full_name }}</label>
+                <input class="form-control form-control-sm tabular" id="lim-{{ s.pk }}" type="number" name="max_students" min="1" max="200" value="{{ s.max_students }}">
+                <button class="btn btn-sm btn-outline-primary" type="submit">Save</button></form></td>
+        </tr>
+    {% empty %}<tr><td colspan="4">{% include 'partials/_empty.html' with text='No university supervisors yet.' %}</td></tr>{% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}

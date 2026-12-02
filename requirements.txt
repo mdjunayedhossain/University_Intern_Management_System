@@ -1,7 +1,7 @@
-asgiref==3.13.0
-Django==6.1.3
-pillow==13.0.0
-PyMySQL==1.2.4
-python-dotenv==1.2.4
-sqlparse==0.6.1
-tzdata==2026.6
+# Runtime dependencies. UIMS uses only packages already installed with Python 3.13 on the
+# project machine (D-015): no PDF/Excel/AI/HTTP libraries; those are written with the standard library.
+asgiref==3.9.1
+Django==5.2.5
+psycopg2-binary==2.9.12
+sqlparse==0.5.3
+tzdata==2025.2

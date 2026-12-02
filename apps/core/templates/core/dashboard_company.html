@@ -1,0 +1,34 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}{{ company.name }}{% endblock %}
+{% block page_subtitle %}Company Supervisor · {{ request.user.get_full_name }}{% endblock %}
+{% block page_actions %}{% status_pill company.access_status company.get_access_status_display %}<a class="btn btn-primary" href="{% url 'internships:post_create' %}">{% icon 'plus' %} New post</a>{% endblock %}
+{% block content %}
+<div class="row g-3 uims-stagger mb-4">
+    <div class="col-6 col-lg-3" style="--i:0"><a class="uims-card uims-card--link uims-kpi h-100" href="{% url 'internships:company_applicants' %}?status=APPLIED"><div class="uims-kpi__label">New applicants</div><div class="uims-kpi__value" data-count-up="{{ new_applicants }}">{{ new_applicants }}</div><div class="uims-kpi__note">{{ shortlisted }} shortlisted</div></a></div>
+    <div class="col-6 col-lg-3" style="--i:1"><a class="uims-card uims-card--link uims-kpi h-100" href="{% url 'internships:company_interns' %}"><div class="uims-kpi__label">Current interns</div><div class="uims-kpi__value" data-count-up="{{ interns }}">{{ interns }}</div><div class="uims-kpi__note">active or on hold</div></a></div>
+    <div class="col-6 col-lg-3" style="--i:2"><a class="uims-card uims-card--link uims-kpi h-100" href="{% url 'tasks:review_queue' %}"><div class="uims-kpi__label">Work to review</div><div class="uims-kpi__value" data-count-up="{{ waiting_reviews }}">{{ waiting_reviews }}</div><div class="uims-kpi__note">daily submissions</div></a></div>
+    <div class="col-6 col-lg-3" style="--i:3"><a class="uims-card uims-card--link uims-kpi h-100" href="{% url 'extensions:supervisor_list' %}"><div class="uims-kpi__label">Extension opinions</div><div class="uims-kpi__value" data-count-up="{{ extensions }}">{{ extensions }}</div><div class="uims-kpi__note">waiting for you</div></a></div>
+</div>
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <section class="uims-card uims-card--flush mb-4">
+            <div class="p-3 pb-0 d-flex justify-content-between"><h2 class="uims-card__title">Open posts</h2><a class="small" href="{% url 'internships:company_posts' %}">All posts</a></div>
+            <div class="table-responsive mt-2"><table class="table uims-table mb-0">
+                <thead><tr><th>Post</th><th>Applicants</th><th>Places filled</th></tr></thead>
+                <tbody>{% for p in posts %}<tr><td><a href="{% url 'internships:internship_detail' p.pk %}">{{ p.title }}</a></td><td class="mono"><a href="{% url 'internships:company_applicants' %}?internship={{ p.pk }}">{{ p.applicant_count }}</a></td><td class="mono">{{ p.selected_count }} / {{ p.slots }}</td></tr>
+                {% empty %}<tr><td colspan="3">{% include 'partials/_empty.html' with text='No open posts. Publish one to receive applications.' icon_name='briefcase' action_url='/internships/posts/new/' action_label='New post' %}</td></tr>{% endfor %}</tbody>
+            </table></div>
+        </section>
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">Interns needing a final evaluation</h2>
+            <ul class="uims-list small">{% for p in need_final %}<li><span>{{ p.student.user.get_full_name }} <span class="caption text-muted">ends {{ p.end_date|date:'d M Y' }}</span></span><a class="btn btn-sm btn-outline-primary" href="{% url 'evaluations:company_evaluation' p.pk %}">Evaluate</a></li>
+            {% empty %}<li class="text-muted">All current interns have an evaluation.</li>{% endfor %}</ul>
+        </section>
+    </div>
+    <div class="col-12 col-xl-5 d-flex flex-column gap-4">
+        {% include 'core/_meetings_card.html' %}
+        {% include 'core/_announcements.html' %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}My profile{% endblock %}
+{% block page_title %}My profile{% endblock %}
+{% block page_subtitle %}{{ request.user.get_role_display }} · {{ request.user.email }}{% endblock %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'profiles:change_password' %}">Change password</a>{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <div class="row g-4">
+        <div class="col-12 col-xl-8">
+            <section class="uims-card mb-4">
+                <h2 class="uims-card__title">Personal details</h2>
+                <p class="uims-card__sub mb-3">Your name, email and phone appear to the people you work with.</p>
+                {% include 'partials/_form_fields.html' with form=user_form %}
+            </section>
+            {% if profile_form %}
+            <section class="uims-card mb-4">
+                <h2 class="uims-card__title">{% if request.user.is_student %}Academic profile{% elif request.user.is_company_supervisor %}Role at the company{% else %}Academic role{% endif %}</h2>
+                <p class="uims-card__sub mb-3">{% if request.user.is_student %}Skills, projects and your CV are used for internship matching and shared with companies you apply to.{% elif request.user.is_company_supervisor %}Edit the company itself under <a href="{% url 'profiles:company_profile' %}">Company Profile</a>.{% else %}Your department and designation.{% endif %}</p>
+                {% include 'partials/_form_fields.html' with form=profile_form %}
+            </section>
+            {% endif %}
+            <div class="uims-settings-bar"><span class="small text-muted">Changes apply as soon as you save.</span><button class="btn btn-primary" type="submit">Save profile</button></div>
+        </div>
+        <div class="col-12 col-xl-4">
+            <aside class="uims-card text-center mb-4">
+                <div class="d-flex justify-content-center mb-3">{% avatar request.user 'lg' %}</div>
+                <h2 class="h5 mb-1">{{ request.user.get_full_name|default:request.user.username }}</h2>
+                <p class="small text-muted mb-2">{{ request.user.get_role_display }}</p>
+                {% status_pill request.user.approval_status request.user.get_approval_status_display %}
+            </aside>
+            <aside class="uims-card">
+                <h2 class="uims-card__title mb-3">Account</h2>
+                <dl class="uims-dl small">
+                    <dt>Username</dt><dd>{{ request.user.username }}</dd>
+                    <dt>Member since</dt><dd>{{ request.user.date_joined|date:'d M Y' }}</dd>
+                    <dt>Last login</dt><dd>{{ request.user.last_login|date:'d M Y, H:i'|default:'—' }}</dd>
+                    {% if request.user.is_student %}
+                        <dt>Student ID</dt><dd class="mono">{{ profile.student_id }}</dd>
+                        <dt>Status</dt><dd>{% status_pill profile.status profile.get_status_display %}</dd>
+                        <dt>CV</dt><dd>{% if profile.cv_file %}<a href="{% file_url 'cv' profile %}">{% icon 'download' %} Download CV</a>{% else %}<span class="text-muted">Not uploaded</span>{% endif %}</dd>
+                    {% elif request.user.is_university_supervisor %}
+                        <dt>Students</dt><dd class="tabular">{{ profile.active_student_count }} / {{ profile.max_students }}</dd>
+                    {% elif request.user.is_company_supervisor %}
+                        <dt>Company</dt><dd><a href="{% url 'profiles:company_profile' %}">{{ profile.company }}</a></dd>
+                        <dt>Access</dt><dd>{% status_pill profile.company.access_status profile.company.get_access_status_display %}</dd>
+                    {% elif request.user.is_uims_admin %}
+                        <dt>Access</dt><dd>Full administration</dd>
+                    {% endif %}
+                </dl>
+                {% if request.user.is_student %}<p class="caption text-muted mt-3 mb-0">Your student ID is fixed after approval. Ask the admin if it is wrong.</p>
+                {% elif request.user.is_university_supervisor %}<p class="caption text-muted mt-3 mb-0">The admin sets your maximum number of students.</p>
+                {% elif request.user.is_uims_admin %}<p class="caption text-muted mt-3 mb-0">System-wide options are under <a href="{% url 'core:site_settings' %}">Settings</a>.</p>{% endif %}
+            </aside>
+        </div>
+    </div>
+</form>
+{% endblock %}

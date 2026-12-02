@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Submit work{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'tasks:student_tasks' %}">Tasks</a></li><li class="breadcrumb-item active">Submit work</li>{% endblock %}
+{% block page_title %}Submit work{% endblock %}
+{% block page_subtitle %}Answer an assigned task or write a daily log. Work after the deadline is marked as late.{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="uims-card" style="max-width:820px" novalidate>{% csrf_token %}
+    {% include 'partials/_form_fields.html' with form=form %}
+    <div class="d-flex justify-content-end gap-2 mt-4"><a class="btn btn-outline-secondary" href="{% url 'tasks:student_tasks' %}">Cancel</a><button class="btn btn-primary" type="submit">Submit work</button></div>
+</form>
+{% endblock %}

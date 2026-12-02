@@ -1,0 +1,40 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Find internships{% endblock %}
+{% block page_title %}Find an internship{% endblock %}
+{% block page_subtitle %}Open internships from approved companies.{% endblock %}
+{% block page_actions %}<a class="btn btn-outline-primary" href="{% url 'internships:recommended' %}">Recommended for you</a>{% endblock %}
+{% block content %}
+<form method="get" class="uims-filters">
+    <div class="row g-2">
+        <div class="col-12 col-lg-3"><label class="visually-hidden" for="{{ form.q.id_for_label }}">Keyword</label>{{ form.q }}</div>
+        <div class="col-6 col-lg-2"><label class="visually-hidden" for="{{ form.company.id_for_label }}">Company</label>{{ form.company }}</div>
+        <div class="col-6 col-lg-2"><label class="visually-hidden" for="{{ form.field.id_for_label }}">Field</label>{{ form.field }}</div>
+        <div class="col-6 col-lg-2"><label class="visually-hidden" for="{{ form.location.id_for_label }}">Location</label>{{ form.location }}</div>
+        <div class="col-6 col-lg-2"><label class="visually-hidden" for="{{ form.duration.id_for_label }}">Duration</label>{{ form.duration }}</div>
+        <div class="col-12 col-lg-1 d-flex gap-2"><button class="btn btn-primary btn-sm w-100" type="submit">Search</button></div>
+    </div>
+    {% if has_filters %}<a class="small d-inline-block mt-2" href="{% url 'internships:search' %}">Clear filters</a>{% endif %}
+</form>
+<p class="small text-muted">{{ page_obj.paginator.count }} internship{{ page_obj.paginator.count|pluralize }} found.</p>
+<div class="row g-3 uims-stagger">
+{% for i in internships %}
+    <div class="col-12 col-md-6 col-xl-4" {% if forloop.counter0 < 8 %}style="--i: {{ forloop.counter0 }}"{% endif %}>
+        <a class="uims-card uims-card--link h-100 d-flex flex-column" href="{% url 'internships:internship_detail' i.pk %}">
+            <div class="d-flex justify-content-between gap-2 mb-2">
+                <span class="small text-muted">{{ i.company.name }}</span>
+                {% if i.pk in applied %}{% status_pill 'APPLIED' 'Applied' %}{% endif %}
+            </div>
+            <h2 class="h5 mb-2">{{ i.title }}</h2>
+            <p class="small text-muted mb-3">{{ i.description|truncatechars:120 }}</p>
+            <div class="mt-auto d-flex flex-wrap gap-1">
+                <span class="uims-tag">{{ i.field }}</span><span class="uims-tag">{{ i.location }}</span><span class="uims-tag">{{ i.duration_weeks }} weeks</span>
+            </div>
+            {% if i.application_deadline %}<p class="caption text-muted mb-0 mt-2">Apply by {{ i.application_deadline|date:'d M Y' }}</p>{% endif %}
+        </a>
+    </div>
+{% empty %}
+    <div class="col-12"><div class="uims-card">{% include 'partials/_empty.html' with text='No open internships match your search. Try fewer filters.' icon_name='search' %}</div></div>
+{% endfor %}
+</div>
+{% include 'partials/_pagination.html' %}
+{% endblock %}

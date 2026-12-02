@@ -1,0 +1,58 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}{{ internship.title }}{% endblock %}
+{% block breadcrumb %}{% if request.user.is_student %}<li class="breadcrumb-item"><a href="{% url 'internships:search' %}">Internships</a></li>{% elif request.user.is_company_supervisor %}<li class="breadcrumb-item"><a href="{% url 'internships:company_posts' %}">Internship Posts</a></li>{% endif %}<li class="breadcrumb-item active">{{ internship.title }}</li>{% endblock %}
+{% block page_title %}{{ internship.title }}{% endblock %}
+{% block page_subtitle %}{{ internship.company.name }} · {{ internship.location }}{% endblock %}
+{% block page_actions %}{% status_pill internship.status internship.get_status_display %}
+{% if request.user.is_company_supervisor and internship.status != 'CLOSED' %}<a class="btn btn-outline-secondary" href="{% url 'internships:post_edit' internship.pk %}">Edit</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <section class="uims-card mb-4">
+            <div class="uims-card__head"><h2 class="uims-card__title">About the internship</h2>{% if internship.text_ai_assisted %}{% ai_badge 'AI-assisted text' %}{% endif %}</div>
+            <p class="text-pre">{{ internship.description }}</p>
+            <h3 class="h5 mt-4">Requirements</h3>
+            <ul class="uims-reqs">{% for line in internship.requirements|lines %}<li>{{ line }}</li>{% endfor %}</ul>
+        </section>
+        {% if internship.company.description %}
+        <section class="uims-card"><h2 class="uims-card__title mb-2">About {{ internship.company.name }}</h2>
+            <p class="small mb-0">{{ internship.company.description }}</p>
+            {% if internship.company.website %}<a class="small" href="{{ internship.company.website }}" target="_blank" rel="noopener noreferrer">{{ internship.company.website }} {% icon 'external' %}</a>{% endif %}
+        </section>{% endif %}
+    </div>
+    <div class="col-12 col-lg-4">
+        <aside class="uims-card mb-4">
+            <dl class="uims-dl">
+                <dt>Field</dt><dd>{{ internship.field }}</dd>
+                <dt>Location</dt><dd>{{ internship.location }}</dd>
+                <dt>Duration</dt><dd>{{ internship.duration_weeks }} weeks</dd>
+                <dt>Places</dt><dd class="tabular">{{ internship.slots }}</dd>
+                <dt>Apply by</dt><dd>{{ internship.application_deadline|date:'d M Y'|default:'Open until filled' }}</dd>
+                {% if internship.semester %}<dt>Semester</dt><dd>{{ internship.semester }}</dd>{% endif %}
+            </dl>
+            {% if request.user.is_student %}
+            <div class="uims-divider"></div>
+            {% if application %}
+                <p class="small mb-2">Your application: {% status_pill application.status application.get_status_display %}</p>
+                <a class="small" href="{% url 'internships:my_applications' %}">View my applications</a>
+            {% elif block_reason %}
+                <button class="btn btn-outline-secondary w-100" type="button" disabled>Apply</button>
+                <p class="small text-muted mt-2 mb-0">{{ block_reason }}</p>
+            {% else %}
+                <form method="post" action="{% url 'internships:apply' internship.pk %}">{% csrf_token %}
+                    <button class="btn uims-btn-accent w-100" type="submit">Apply</button></form>
+                <p class="caption text-muted mt-2 mb-0">Your profile and CV are shared with {{ internship.company.name }}.</p>
+            {% endif %}
+            {% endif %}
+        </aside>
+        {% if match %}
+        <aside class="uims-card">
+            <div class="uims-card__head"><h2 class="uims-card__title">Your match</h2>{% ai_badge %}</div>
+            <div class="d-flex align-items-baseline gap-2"><span class="uims-kpi__value">{{ match.score|floatformat:0 }}</span><span class="small text-muted">out of 100</span></div>
+            {% if match.matched %}<p class="small mt-3 mb-1">Skills that match: {{ match.matched|join:', ' }}</p>{% endif %}
+            {% if match.missing %}<p class="small text-muted mb-0">Not in your profile: {{ match.missing|join:', ' }}</p>{% endif %}
+        </aside>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

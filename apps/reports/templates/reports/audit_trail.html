@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Audit trail{% endblock %}
+{% block page_title %}Audit trail{% endblock %}
+{% block page_subtitle %}Key actions such as approvals, mark changes and extension decisions. Records cannot be edited or deleted.{% endblock %}
+{% block content %}
+<form method="get" class="uims-filters"><div class="row g-2">
+    <div class="col-6 col-md-3"><label class="visually-hidden" for="a-action">Action</label><select class="form-select" id="a-action" name="action"><option value="">All actions</option>{% for code, label in actions %}<option value="{{ code }}"{% if f.action == code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><label class="visually-hidden" for="a-actor">Actor</label><input class="form-control" id="a-actor" name="actor" value="{{ f.actor }}" placeholder="Actor"></div>
+    <div class="col-6 col-md-2"><label class="visually-hidden" for="a-obj">Object</label><input class="form-control" id="a-obj" name="object" value="{{ f.object }}" placeholder="Object type or ID"></div>
+    <div class="col-3 col-md-2"><label class="visually-hidden" for="a-start">From</label><input class="form-control" type="date" id="a-start" name="start" value="{{ f.start }}"></div>
+    <div class="col-3 col-md-2"><label class="visually-hidden" for="a-end">To</label><input class="form-control" type="date" id="a-end" name="end" value="{{ f.end }}"></div>
+    <div class="col-12 col-md-1"><button class="btn btn-primary btn-sm w-100" type="submit">Search</button></div>
+</div></form>
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table">
+    <thead><tr><th>When</th><th>Actor</th><th>Action</th><th class="d-none d-md-table-cell">Object</th><th class="d-none d-lg-table-cell">Change</th><th class="d-none d-xl-table-cell">IP</th></tr></thead>
+    <tbody>
+    {% for e in events %}
+        <tr><td class="small tabular text-nowrap">{{ e.created_at|date:'d M Y, H:i:s' }}</td>
+            <td class="small">{{ e.actor|default:'System' }}</td>
+            <td class="small" title="{{ e.action }}">{{ e.action_label }}</td>
+            <td class="d-none d-md-table-cell small">{{ e.object_type }} <span class="mono">#{{ e.object_id }}</span></td>
+            <td class="d-none d-lg-table-cell small mono text-break" style="max-width:340px">{% if e.old_value %}{{ e.old_value }} &rarr; {% endif %}{{ e.new_value|default:'' }}</td>
+            <td class="d-none d-xl-table-cell small mono">{{ e.ip_address|default:'—' }}</td></tr>
+    {% empty %}
+        <tr><td colspan="6">{% include 'partials/_empty.html' with text='No audit events match this search.' icon_name='shield' %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% include 'partials/_pagination.html' %}
+{% endblock %}

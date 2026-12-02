@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Interns{% endblock %}
+{% block page_title %}Current interns{% endblock %}
+{% block page_subtitle %}Review daily work, give the final evaluation and issue certificates.{% endblock %}
+{% block content %}
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table table-hover">
+    <thead><tr><th>Intern</th><th class="d-none d-md-table-cell">Internship</th><th class="d-none d-lg-table-cell">Period</th><th>Status</th><th>To review</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for row in rows %}{% with p=row.placement %}
+        <tr>
+            <td><a class="fw-medium" href="{% url 'profiles:student_detail' p.student.pk %}">{{ p.student.user.get_full_name }}</a><div class="caption text-muted">{{ p.student.department.code }}</div></td>
+            <td class="d-none d-md-table-cell small">{{ p.internship.title }}</td>
+            <td class="d-none d-lg-table-cell small tabular">{{ p.start_date|date:'d M' }} – {{ p.end_date|date:'d M Y' }}</td>
+            <td>{% status_pill p.status p.get_status_display %}</td>
+            <td class="tabular">{% if row.pending_reviews %}<a href="{% url 'tasks:review_queue' %}">{{ row.pending_reviews }} submission{{ row.pending_reviews|pluralize }}</a>{% else %}<span class="text-muted">None</span>{% endif %}</td>
+            <td><div class="row-actions">
+                <a class="btn btn-sm {% if row.has_final %}btn-outline-secondary{% else %}btn-primary{% endif %}" href="{% url 'evaluations:company_evaluation' p.pk %}">{% if row.has_final %}Evaluation{% else %}Final evaluation{% endif %}</a>
+            </div></td>
+        </tr>
+    {% endwith %}{% empty %}
+        <tr><td colspan="6">{% include 'partials/_empty.html' with text='No current interns. Select applicants to create placements.' icon_name='users' %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}

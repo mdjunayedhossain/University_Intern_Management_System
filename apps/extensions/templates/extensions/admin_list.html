@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Extensions{% endblock %}
+{% block page_title %}Extension sign-off{% endblock %}
+{% block page_subtitle %}Requests become ready for your decision when both supervisors have given an opinion.{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+    {% for v, l in statuses %}<a class="btn btn-sm {% if status == v %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?status={{ v }}">{{ l }}</a>{% endfor %}
+    <a class="btn btn-sm {% if status == 'ALL' %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?status=ALL">All</a>
+</div>
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table table-hover">
+    <thead><tr><th>Student</th><th class="d-none d-md-table-cell">Company</th><th>New end</th><th>Opinions</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for i in items %}
+        <tr><td>{{ i.req.placement.student.user.get_full_name }}<div class="caption text-muted">{{ i.req.requested_at|date:'d M Y' }}</div></td>
+            <td class="d-none d-md-table-cell small">{{ i.req.placement.internship.company }}</td>
+            <td class="tabular">{{ i.req.new_end_date|date:'d M Y' }}</td>
+            <td class="tabular">{{ i.opinions }} / 2</td>
+            <td>{% status_pill i.req.status i.req.get_status_display %}</td>
+            <td class="text-end"><a class="btn btn-sm {% if i.req.status == 'PENDING' and i.opinions == 2 %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="{% url 'extensions:extension_detail' i.req.pk %}">{% if i.req.status == 'PENDING' and i.opinions == 2 %}Decide{% else %}Open{% endif %}</a></td></tr>
+    {% empty %}
+        <tr><td colspan="6">{% include 'partials/_empty.html' with text='No extension requests in this list.' icon_name='clock' %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% include 'partials/_pagination.html' %}
+{% endblock %}

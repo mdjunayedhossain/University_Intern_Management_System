@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Overview{% endblock %}
+{% block page_subtitle %}{{ request.user.get_full_name }} · {{ supervisor.designation|default:'University Supervisor' }}, {{ supervisor.department.name }}{% endblock %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'tasks:task_create' %}">{% icon 'plus' %} Assign task</a>{% endblock %}
+{% block content %}
+{% if limit_reached %}<div class="uims-notice uims-notice--warn mb-3" role="status">{% icon 'alert' %}<span>You have reached your maximum of {{ supervisor.max_students }} students. No more students can be assigned to you.</span></div>{% endif %}
+<div class="row g-3 uims-stagger mb-4">
+    <div class="col-6 col-lg-3" style="--i:0"><a class="uims-card uims-card--link uims-kpi h-100" href="{% url 'profiles:my_students' %}"><div class="uims-kpi__label">Assigned students</div><div class="uims-kpi__value" data-count-up="{{ count }}">{{ count }}</div><div class="uims-kpi__note">of {{ supervisor.max_students }} places</div></a></div>
+    <div class="col-6 col-lg-3" style="--i:1"><a class="uims-card uims-card--link uims-kpi h-100" href="{% url 'proposals:queue' %}"><div class="uims-kpi__label">Proposals to review</div><div class="uims-kpi__value" data-count-up="{{ pending_proposals }}">{{ pending_proposals }}</div><div class="uims-kpi__note">pending decision</div></a></div>
+    <div class="col-6 col-lg-3" style="--i:2"><a class="uims-card uims-card--link uims-kpi h-100" href="{% url 'tasks:review_queue' %}"><div class="uims-kpi__label">Submissions waiting</div><div class="uims-kpi__value" data-count-up="{{ waiting_reviews }}">{{ waiting_reviews }}</div><div class="uims-kpi__note">need your review</div></a></div>
+    <div class="col-6 col-lg-3" style="--i:3"><a class="uims-card uims-card--link uims-kpi h-100" href="{% url 'extensions:supervisor_list' %}"><div class="uims-kpi__label">Extension opinions</div><div class="uims-kpi__value" data-count-up="{{ extensions }}">{{ extensions }}</div><div class="uims-kpi__note">{{ meeting_requests }} meeting request{{ meeting_requests|pluralize }}</div></a></div>
+</div>
+<div class="row g-4">
+    <div class="col-12 col-xl-8">
+        <section class="uims-card uims-card--flush">
+            <div class="p-3 pb-0 d-flex justify-content-between align-items-center"><div><h2 class="uims-card__title">My students</h2>
+                <p class="uims-card__sub">{% for k, v in status_counts.items %}{% if v %}{{ v }} {{ k|lower|cut:'_' }}{% if not forloop.last %} · {% endif %}{% endif %}{% endfor %}</p></div>
+                <a class="small" href="{% url 'profiles:my_students' %}">View all</a></div>
+            <div class="table-responsive mt-2"><table class="table uims-table table-hover mb-0">
+                <thead><tr><th>Student</th><th>Status</th><th>Progress</th></tr></thead>
+                <tbody>{% for r in rows %}
+                    <tr><td><a class="fw-medium" href="{% url 'profiles:student_detail' r.student.pk %}">{{ r.student.user.get_full_name }}</a><div class="caption text-muted mono">{{ r.student.student_id }}</div></td>
+                        <td>{% status_pill r.student.status r.student.get_status_display %}</td>
+                        <td style="min-width:160px">{% journey_rail r.rail compact=True %}</td></tr>
+                {% empty %}<tr><td colspan="3">{% include 'partials/_empty.html' with text='No students are assigned to you yet.' icon_name='users' %}</td></tr>{% endfor %}</tbody>
+            </table></div>
+        </section>
+    </div>
+    <div class="col-12 col-xl-4 d-flex flex-column gap-4">
+        {% include 'core/_meetings_card.html' %}
+        {% include 'core/_announcements.html' %}
+    </div>
+</div>
+{% endblock %}

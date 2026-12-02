@@ -1,15 +1,207 @@
-{% extends 'base.html' %}
-
+{% extends 'core/public_base.html' %}{% load static uims_tags %}
 {% block title %}Home{% endblock %}
 
-{% block content %}
-<section class="py-5">
-    <div class="container text-center">
-        <h1 class="display-6 fw-semibold mb-3">University Intern Management System</h1>
-        <p class="lead text-muted mb-0">
-            One place for students, university supervisors, company supervisors and administrators
-            to manage internships from application to completion.
-        </p>
+{% block lp_body %}
+<!-- Hero ------------------------------------------------------------------ -->
+<section class="lp-hero" aria-labelledby="hero-title" id="lpHero">
+    <div class="lp-wrap lp-hero__grid">
+        <div class="lp-hero__copy">
+            <p class="lp-eyebrow lp-enter">{{ portal.university_name }} · Internship office</p>
+            <h1 id="hero-title" class="lp-enter">Every internship, from application to certificate</h1>
+            <p class="lp-hero__lead lp-enter">One place where students, university supervisors, company supervisors and the university admin run the whole internship: approvals, placements, proposals, weekly tasks, meetings, extensions and grades.</p>
+            <div class="lp-hero__cta lp-enter">
+                {% if request.user.is_authenticated %}
+                    <a class="lp-btn lp-btn--primary" href="{% url 'core:dashboard' %}">Open your dashboard {% icon 'chevron' %}</a>
+                {% else %}
+                    <a class="lp-btn lp-btn--primary" href="{% url 'accounts:register' %}">Find an internship {% icon 'chevron' %}</a>
+                {% endif %}
+                <a class="lp-btn lp-btn--ghost" href="#roles">See who it is for</a>
+            </div>
+            <dl class="lp-stats lp-enter">
+                <div><dt>Partner companies</dt><dd data-count-up="{{ stats.companies }}">{{ stats.companies }}</dd></div>
+                <div><dt>Hiring now</dt><dd data-count-up="{{ stats.open }}">{{ stats.open }}</dd></div>
+                <div><dt>Intern stories</dt><dd data-count-up="{{ stats.stories }}">{{ stats.stories }}</dd></div>
+            </dl>
+        </div>
+        <div class="lp-hero__visual lp-enter" style="animation-delay:200ms">
+            <div class="lp-frame lp-hero__frame">
+                <img class="lp-photo" src="{% static 'img/photos/hero-students-laptop.jpg' %}" alt="Two students sitting together on a sofa, looking at a laptop" style="object-position:42% 35%" decoding="async" fetchpriority="high">
+                <div class="lp-float">
+                    <p class="lp-float__title"><span class="lp-live" aria-hidden="true"></span>{{ stats.open }} compan{{ stats.open|pluralize:"y,ies" }} hiring now</p>
+                    <p class="lp-float__sub">Browse open posts and apply with a match score</p>
+                </div>
+            </div>
+            <div class="lp-journey" aria-hidden="true">
+                <div class="lp-journey__head"><span>A student's journey</span><span>Step 4 of 6</span></div>
+                <div class="lp-journey__bar"><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-current"></i><i></i><i></i></div>
+                <p class="lp-journey__now">Weekly tasks · 6 of 9 reviewed</p>
+                <p class="lp-journey__next">Next: final evaluation, then your certificate</p>
+            </div>
+        </div>
     </div>
 </section>
+
+<!-- Roles ----------------------------------------------------------------- -->
+<section class="lp-section" id="roles" aria-labelledby="roles-title">
+    <div class="lp-wrap lp-grid">
+        <div class="lp-frame lp-roles__visual" data-reveal>
+            <img class="lp-photo" src="{% static 'img/photos/roles-campus-walk.jpg' %}" alt="Students walking along a tree-lined campus path" style="object-position:50% 55%" decoding="async" loading="lazy">
+        </div>
+        <div class="lp-roles__list" data-reveal style="--i:1">
+            <h2 class="lp-h2" id="roles-title">Built for every role. <span>Each sees only their own pages.</span></h2>
+            <ul class="lp-list">
+                <li><a href="{% if request.user.is_authenticated %}{% url 'core:dashboard' %}{% else %}{% url 'accounts:register' %}{% endif %}">
+                    <span class="lp-ico">{% icon 'user' %}</span>
+                    <div><h3>Students</h3><p>Search and apply with AI match scores, submit proposals and daily work, request meetings and extensions.</p></div>
+                    <span class="lp-list__go">{% icon 'chevron' %}</span></a></li>
+                <li><a href="{% if request.user.is_authenticated %}{% url 'core:dashboard' %}{% else %}{% url 'accounts:login' %}{% endif %}">
+                    <span class="lp-ico">{% icon 'award' %}</span>
+                    <div><h3>University supervisors</h3><p>See assigned students and their progress, review proposals and tasks, grade and fix meetings.</p></div>
+                    <span class="lp-list__go">{% icon 'chevron' %}</span></a></li>
+                <li><a href="{% if request.user.is_authenticated %}{% url 'core:dashboard' %}{% else %}{% url 'accounts:login' %}{% endif %}">
+                    <span class="lp-ico">{% icon 'building' %}</span>
+                    <div><h3>Company supervisors</h3><p>Post internships with AI help, shortlist ranked applicants, evaluate interns and issue certificates.</p></div>
+                    <span class="lp-list__go">{% icon 'chevron' %}</span></a></li>
+                <li><a href="{% if request.user.is_authenticated %}{% url 'core:dashboard' %}{% else %}{% url 'accounts:login' %}{% endif %}">
+                    <span class="lp-ico">{% icon 'shield' %}</span>
+                    <div><h3>University admin</h3><p>Approve accounts and companies, assign supervisors, sign off extensions, export reports and audit.</p></div>
+                    <span class="lp-list__go">{% icon 'chevron' %}</span></a></li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- How it works (interactive) ----------------------------------------------- -->
+<section class="lp-section lp-section--tint" id="how" aria-labelledby="how-title">
+    <div class="lp-wrap lp-grid">
+        <div class="lp-demo__copy" data-reveal>
+            <h2 class="lp-h2" id="how-title">How it works</h2>
+            <p class="lp-lead">Three steps, all in the student portal. Try the example on the right.</p>
+            <ol class="lp-steps" id="lpSteps">
+                <li><span class="lp-steps__n" aria-hidden="true">1</span><div><h3>Find an internship</h3><p>Search open posts from approved companies and see how well each one matches your skills.</p></div></li>
+                <li><span class="lp-steps__n" aria-hidden="true">2</span><div><h3>Apply and get placed</h3><p>Apply in one step. Companies see ranked applicants, and the admin assigns your supervisors.</p></div></li>
+                <li><span class="lp-steps__n" aria-hidden="true">3</span><div><h3>Work, report and finish</h3><p>Submit weekly tasks, meet your supervisors, and receive your evaluation and certificate.</p></div></li>
+            </ol>
+            <a class="lp-link" style="margin-top:1.5rem" href="{% url 'core:about' %}">The full order of steps {% icon 'chevron' %}</a>
+        </div>
+        <div class="lp-demo" data-reveal style="--i:1">
+            <div class="lp-card" id="lpDemo">
+                <p class="small text-muted mb-3">Sample listings, shown for illustration</p>
+                <div role="radiogroup" aria-label="Internship">
+                    <button type="button" class="lp-offer" role="radio" aria-checked="false" data-score="92" data-hits="Python,Django,SQL" data-all="Python,Django,SQL,Git" data-name="Backend Developer Intern">
+                        <span class="lp-offer__logo" aria-hidden="true">BD</span><span><span class="lp-offer__t">Backend Developer Intern</span><span class="lp-offer__s">Northwind Tech · 12 weeks</span></span><span class="lp-offer__score">92%</span></button>
+                    <button type="button" class="lp-offer" role="radio" aria-checked="false" data-score="78" data-hits="SQL,Excel" data-all="SQL,Excel,Statistics,Power BI" data-name="Data Analyst Intern">
+                        <span class="lp-offer__logo" aria-hidden="true">DA</span><span><span class="lp-offer__t">Data Analyst Intern</span><span class="lp-offer__s">Bluebird Analytics · 10 weeks</span></span><span class="lp-offer__score">78%</span></button>
+                    <button type="button" class="lp-offer" role="radio" aria-checked="false" data-score="64" data-hits="Figma" data-all="Figma,Prototyping,User research" data-name="UI Design Intern">
+                        <span class="lp-offer__logo" aria-hidden="true">UI</span><span><span class="lp-offer__t">UI Design Intern</span><span class="lp-offer__s">Pixel Lab · 8 weeks</span></span><span class="lp-offer__score">64%</span></button>
+                </div>
+                <div class="lp-match" aria-live="polite">
+                    <div class="lp-match__row"><span>Skill match</span><span id="lpScore">Pick a listing</span></div>
+                    <div class="lp-meter"><span id="lpMeter"></span></div>
+                    <div class="lp-tags" id="lpTags"></div>
+                </div>
+                <div class="lp-action" id="lpAction" aria-live="polite">
+                    <p id="lpActionText">Choose a listing to see your match.</p>
+                    <button type="button" class="lp-btn lp-btn--primary lp-btn--sm" id="lpApply" disabled>Apply</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- During the internship -------------------------------------------------- -->
+<section class="lp-section" id="support" aria-labelledby="support-title">
+    <div class="lp-wrap">
+        <div data-reveal>
+            <h2 class="lp-h2" id="support-title" style="max-width:24ch">Support while the internship runs</h2>
+            <p class="lp-lead">Weekly work, proposals and meetings stay in one place, and your supervisors see where you are.</p>
+        </div>
+        <div class="lp-grid" style="margin-top:3rem">
+            <div class="lp-support__visual" data-reveal>
+                <div class="lp-frame lp-support__photo"><img class="lp-photo" src="{% static 'img/photos/support-student-laptop.jpg' %}" alt="A student working on a laptop at a table" style="object-position:50% 30%" decoding="async" loading="lazy"></div>
+                <div class="lp-check">
+                    <p class="lp-check__q">How is this week's task going?</p>
+                    <div class="lp-check__opts" id="lpCheckOpts" role="radiogroup" aria-label="Task status">
+                        <button type="button" role="radio" aria-checked="false" data-k="track">On track</button>
+                        <button type="button" role="radio" aria-checked="false" data-k="help">Need help</button>
+                        <button type="button" role="radio" aria-checked="false" data-k="late">Running late</button>
+                    </div>
+                    <p class="lp-check__msg" id="lpCheckMsg" aria-live="polite">Tap one to try it. This is an illustration, nothing is saved.</p>
+                </div>
+            </div>
+            <ul class="lp-between">
+                <li data-reveal><span class="lp-ico">{% icon 'file' %}</span><h3>Proposals with review</h3><p>Submit your project proposal and get it reviewed by your university supervisor.</p></li>
+                <li data-reveal style="--i:1"><span class="lp-ico">{% icon 'check' %}</span><h3>Weekly tasks</h3><p>Submit your work each week and read your supervisors' reviews, so nothing waits until the end.</p></li>
+                <li data-reveal style="--i:2"><span class="lp-ico">{% icon 'calendar' %}</span><h3>Meetings and extensions</h3><p>Request meetings, and ask for more time through the portal when you need it.</p></li>
+                <li data-reveal style="--i:3"><span class="lp-ico">{% icon 'award' %}</span><h3>Evaluation and certificate</h3><p>Your company supervisor evaluates your work, and your completion certificate follows.</p></li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- Staff app window ----------------------------------------------------------- -->
+<section class="lp-section lp-section--tint" aria-labelledby="team-title">
+    <div class="lp-wrap lp-grid">
+        <div class="lp-team__app" data-reveal style="--i:1">
+            <div class="lp-app" id="lpApp" aria-hidden="true">
+                <div class="lp-app__bar"><i></i><i></i><i></i><em>{{ portal.system_name }} · Supervisor dashboard</em></div>
+                <div class="lp-app__body">
+                    <div class="lp-app__side">
+                        <span class="lp-brand"><span class="uims-brand__mark">{{ portal.system_name|slice:':2'|upper }}</span></span>
+                        <span class="item is-on">{% icon 'dashboard' %}Dashboard</span>
+                        <span class="item">{% icon 'users' %}My students</span>
+                        <span class="item">{% icon 'file' %}Proposals</span>
+                        <span class="item">{% icon 'calendar' %}Meetings</span>
+                        <span class="item">{% icon 'chart' %}Grades</span>
+                    </div>
+                    <div class="lp-app__main">
+                        <div class="lp-app__head"><div><small>Waiting for review</small><strong>This week</strong></div><span class="lp-pill">3 items</span></div>
+                        <ul class="lp-queue">
+                            <li><b>Mon</b><span class="n">Project proposal · A. Rahman</span><span class="lp-badge lp-badge--b">Proposal</span></li>
+                            <li><b>Tue</b><span class="n">Week 4 task · S. Akter</span><span class="lp-badge lp-badge--a">Task</span></li>
+                            <li><b>Thu</b><span class="n">Progress meeting · M. Hasan</span><span class="lp-badge lp-badge--c">Meeting</span></li>
+                        </ul>
+                        <div class="lp-bars"><small>Tasks reviewed, last 7 weeks (sample)</small>
+                            <div><span style="--h:38%"></span><span style="--h:52%"></span><span style="--h:46%"></span><span style="--h:61%"></span><span style="--h:58%"></span><span style="--h:72%"></span><span style="--h:66%"></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="lp-team__copy" data-reveal>
+            <h2 class="lp-h2" id="team-title">One system for the whole internship office</h2>
+            <dl class="lp-dl">
+                <div><dt>University supervisors</dt><dd>Assigned students, progress, proposal and task reviews, meetings and grades.</dd></div>
+                <div><dt>Company supervisors</dt><dd>Internship posts, ranked applicants, intern evaluations and certificates.</dd></div>
+                <div><dt>Admin</dt><dd>Approvals, supervisor assignment, extension sign-off, reports and the audit trail.</dd></div>
+            </dl>
+            <a class="lp-link" style="margin-top:2rem" href="{% if request.user.is_authenticated %}{% url 'core:dashboard' %}{% else %}{% url 'accounts:login' %}{% endif %}">Log in to your portal {% icon 'chevron' %}</a>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ (short; full list on its own page) -------------------------------------- -->
+<section class="lp-section" id="questions" aria-labelledby="faq-title">
+    <div class="lp-wrap lp-grid">
+        <div class="lp-faq-head" data-reveal><h2 class="lp-h2" id="faq-title">Questions before you start</h2></div>
+        <div class="lp-faq-list" data-reveal style="--i:1">
+            <div class="lp-faq">
+            {% for q, a in faqs %}
+                <details{% if forloop.first %} open{% endif %}><summary>{{ q }}<svg class="uims-icon" aria-hidden="true"><use href="#i-plus"></use></svg></summary><p>{{ a }}</p></details>
+            {% endfor %}
+            </div>
+            <a class="lp-link" style="margin-top:1.5rem" href="{% url 'core:faq' %}">See all questions {% icon 'chevron' %}</a>
+        </div>
+    </div>
+</section>
+{% endblock lp_body %}
+
+{% block lp_after %}
+<div class="lp lp-phonebar" id="lpPhoneBar" aria-hidden="true">
+    {% if request.user.is_authenticated %}
+        <a class="lp-btn lp-btn--primary" href="{% url 'core:dashboard' %}" tabindex="-1">Open your dashboard</a>
+    {% else %}
+        <a class="lp-btn lp-btn--primary" href="{% url 'accounts:register' %}" tabindex="-1">Find an internship</a>
+    {% endif %}
+</div>
 {% endblock %}

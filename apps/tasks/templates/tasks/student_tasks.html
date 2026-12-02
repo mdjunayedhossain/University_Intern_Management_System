@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Tasks{% endblock %}
+{% block page_title %}Tasks and daily work{% endblock %}
+{% block page_subtitle %}{% if placement %}{{ placement.internship.title }} at {{ placement.internship.company }}{% else %}You need an internship placement before tasks appear here.{% endif %}{% endblock %}
+{% block page_actions %}{% if placement and placement.status == 'ACTIVE' %}<a class="btn btn-primary" href="{% url 'tasks:submission_create' %}">{% icon 'upload' %} Submit work</a>{% endif %}{% endblock %}
+{% block content %}
+{% if placement and placement.status == 'ON_HOLD' %}<div class="uims-notice uims-notice--warn mb-3">{% icon 'alert' %}<span>Your internship is on hold, so you cannot submit work right now.</span></div>{% endif %}
+<section class="uims-section">
+    <h2 class="h5 mb-3">Assigned tasks</h2>
+    <div class="row g-3 uims-stagger">
+    {% for row in rows %}
+        <div class="col-12 col-md-6 col-xl-4" {% if forloop.counter0 < 8 %}style="--i: {{ forloop.counter0 }}"{% endif %}>
+            <article class="uims-card h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between gap-2 mb-2"><h3 class="h6 mb-0">{{ row.task.title }}</h3>{% status_pill row.state row.label %}</div>
+                <p class="small text-muted text-pre">{{ row.task.instructions|truncatechars:160 }}</p>
+                <p class="caption mb-3 tabular"><strong>Deadline</strong> {{ row.task.deadline|date:'d M Y, H:i' }}{% if row.state == 'PENDING' or row.state == 'DUE SOON' %} · in {{ row.task.deadline|timeuntil }}{% endif %}</p>
+                <div class="mt-auto d-flex flex-wrap gap-2">
+                    {% for s in row.submissions %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'tasks:submission_detail' s.pk %}">View submission {% if row.submissions|length > 1 %}{{ forloop.counter }}{% endif %}</a>{% endfor %}
+                    {% if placement.status == 'ACTIVE' %}<a class="btn btn-sm {% if row.submissions %}btn-outline-primary{% else %}btn-primary{% endif %}" href="{% url 'tasks:submission_create' %}?task={{ row.task.pk }}">{% if row.submissions %}Submit again{% else %}Submit{% endif %}</a>{% endif %}
+                </div>
+            </article>
+        </div>
+    {% empty %}
+        <div class="col-12"><div class="uims-card">{% include 'partials/_empty.html' with text='No tasks assigned yet. Your university supervisor adds weekly tasks here.' icon_name='check' %}</div></div>
+    {% endfor %}
+    </div>
+</section>
+<section class="uims-section">
+    <h2 class="h5 mb-3">Daily logs</h2>
+    <div class="uims-card"><ul class="uims-list">
+        {% for s in logs %}<li><span><a href="{% url 'tasks:submission_detail' s.pk %}">{{ s.description|truncatechars:90 }}</a><span class="d-block caption text-muted">{{ s.submitted_at|date:'d M Y, H:i' }} · {{ s.reviews.all|length }} review{{ s.reviews.all|length|pluralize }}</span></span></li>
+        {% empty %}<li class="text-muted small">No daily logs yet. Use "Submit work" and choose "Daily log".</li>{% endfor %}
+    </ul></div>
+</section>
+{% endblock %}

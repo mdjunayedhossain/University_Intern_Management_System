@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}My students{% endblock %}
+{% block page_title %}My students{% endblock %}
+{% block page_subtitle %}{{ count }} of {{ supervisor.max_students }} places used.{% endblock %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'tasks:task_create' %}">{% icon 'plus' %} Assign task</a>{% endblock %}
+{% block content %}
+{% if count >= supervisor.max_students %}
+<div class="uims-notice uims-notice--warn mb-3" role="status">{% icon 'alert' %}<span>You have reached your maximum of {{ supervisor.max_students }} students. The admin cannot assign more students to you until a place is free.</span></div>
+{% endif %}
+<form method="get" class="uims-filters">
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="small text-muted me-1">Status</span>
+        <a class="btn btn-sm {% if not status %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="{% url 'profiles:my_students' %}">All</a>
+        {% for value, label in statuses %}<a class="btn btn-sm {% if status == value %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?status={{ value }}">{{ label }}</a>{% endfor %}
+    </div>
+</form>
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table table-hover">
+    <thead><tr><th>Student</th><th class="d-none d-md-table-cell">Company</th><th>Status</th><th>Journey</th><th class="d-none d-lg-table-cell">Tasks reviewed</th><th></th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+        <tr>
+            <td><a class="fw-medium" href="{% url 'profiles:student_detail' row.student.pk %}">{{ row.student.user.get_full_name }}</a>
+                <div class="caption text-muted"><span class="mono">{{ row.student.student_id }}</span> · {{ row.student.department.code }}</div></td>
+            <td class="d-none d-md-table-cell small">{{ row.rail.placement.internship.company|default:'Not placed yet' }}</td>
+            <td>{% status_pill row.student.status row.student.get_status_display %}</td>
+            <td style="min-width:150px">{% journey_rail row.rail compact=True %}</td>
+            <td class="d-none d-lg-table-cell" style="min-width:140px">
+                <div class="uims-progress" role="progressbar" aria-valuenow="{{ row.progress.task_percent }}" aria-valuemin="0" aria-valuemax="100"><div class="uims-progress__bar" style="width: {{ row.progress.task_percent }}%"></div></div>
+                <div class="caption text-muted tabular mt-1">{{ row.progress.tasks_reviewed }} / {{ row.progress.tasks_total }} · {{ row.progress.task_percent }}%</div></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'profiles:student_detail' row.student.pk %}">Overview</a></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6">{% include 'partials/_empty.html' with text='No students are assigned to you yet. The admin assigns students from the Assignments page.' icon_name='users' %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}

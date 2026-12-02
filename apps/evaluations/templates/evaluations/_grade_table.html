@@ -1,0 +1,18 @@
+{% load uims_tags %}<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table mb-0">
+    <thead><tr><th>Component</th><th class="num">Weight</th><th class="num">Marks</th><th class="num">Weighted</th><th class="d-none d-md-table-cell">Entered by</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+        <tr><td>{{ r.label }}</td>
+            <td class="num mono">{% if r.weight is not None %}{{ r.weight|floatformat:-2 }}%{% else %}—{% endif %}</td>
+            <td class="num mono">{% if r.evaluation %}{{ r.evaluation.marks|floatformat:-2 }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+            <td class="num mono">{{ r.weighted|default:'—' }}</td>
+            <td class="d-none d-md-table-cell small text-muted">{% if r.evaluation %}{{ r.evaluation.evaluator.get_full_name }} · {{ r.evaluation.updated_at|date:'d M Y' }}{% else %}Not entered yet{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th colspan="3">Final grade</th>
+        <th class="num">{% if final_grade %}<span class="mono">{{ final_grade.total_percentage }}%</span>{% else %}—{% endif %}</th>
+        <th class="d-none d-md-table-cell">{% if final_grade %}{% status_pill final_grade.grade_level final_grade.grade_level %}{% else %}<span class="small text-muted fw-normal">Calculated when all three marks are entered</span>{% endif %}</th></tr></tfoot>
+</table></div></div>
+{% if not has_weights %}<div class="uims-notice uims-notice--warn mt-3">{% icon 'alert' %}<span>The admin has not set the grading weights for {{ semester|default:'this semester' }} yet.</span></div>{% endif %}
+<p class="caption text-muted mt-2 mb-0">Grade levels: Excellent 90–100 · Good 80–89 · Satisfactory 70–79 · Need Improvement 60–69 · Poor below 60.</p>

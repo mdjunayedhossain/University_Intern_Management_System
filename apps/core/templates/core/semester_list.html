@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Semester & grading{% endblock %}
+{% block page_title %}Semester &amp; grading{% endblock %}
+{% block page_subtitle %}Three terms a year: Spring (Jan–Apr), Summer (May–Aug) and Fall (Sep–Dec). Each has its dates, late-work rule and grading weights.{% endblock %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'accounts:department_list' %}">Departments</a>
+<a class="btn btn-primary" href="{% url 'core:semester_create' %}">{% icon 'plus' %} New semester</a>{% endblock %}
+{% block content %}
+<div class="row g-3">
+{% for s in semesters %}
+    <div class="col-12 col-lg-6">
+        <article class="uims-card h-100">
+            <div class="uims-card__head"><div><h2 class="h5 mb-0">{{ s.name }}</h2><p class="uims-card__sub tabular">{{ s.start_date|date:'d M Y' }} – {{ s.end_date|date:'d M Y' }}</p></div>
+                {% with t=s.timing %}{% if t == 'current' %}{% status_pill 'ACTIVE' 'Current' %}{% elif t == 'upcoming' %}{% status_pill 'SCHEDULED' 'Upcoming' %}{% elif t == 'running' %}{% status_pill 'PENDING' 'In progress' %}{% else %}{% status_pill 'CLOSED' 'Past' %}{% endif %}{% endwith %}</div>
+            <p class="small mb-2"><strong>Late work:</strong> {{ s.get_late_rule_display }}</p>
+            {% with comps=s.grading_components.all %}
+            {% if comps %}
+            <ul class="uims-list small mb-3">{% for g in comps %}<li><span>{{ g.get_component_display }}</span><span class="mono">{{ g.weight|floatformat:-2 }}%</span></li>{% endfor %}</ul>
+            {% else %}<div class="uims-notice uims-notice--warn mb-3">{% icon 'alert' %}<span>Grading weights are not set yet.</span></div>{% endif %}
+            {% endwith %}
+            <div class="d-flex flex-wrap gap-2"><a class="btn btn-sm btn-outline-secondary" href="{% url 'core:semester_edit' s.pk %}">Edit</a><a class="btn btn-sm btn-outline-primary" href="{% url 'evaluations:grading_weights' s.pk %}">Grading weights</a>
+                {% if not s.is_current %}<form method="post" action="{% url 'core:semester_make_current' s.pk %}" class="ms-auto">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" type="submit" data-confirm="Make {{ s.name }} the current semester? New internship posts and late-work rules will use it.">Make current</button></form>{% endif %}</div>
+        </article>
+    </div>
+{% empty %}
+    <div class="col-12"><div class="uims-card">{% include 'partials/_empty.html' with text='No semester yet. Create the current term first.' icon_name='calendar' action_url='/semesters/new/' action_label='New semester' %}</div></div>
+{% endfor %}
+</div>
+{% endblock %}

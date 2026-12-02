@@ -1,0 +1,7 @@
+{% load uims_tags %}<section class="uims-card h-100">
+    <div class="uims-card__head"><h2 class="uims-card__title">Upcoming meetings</h2><a class="small" href="{% url 'meetings:calendar' %}">Calendar</a></div>
+    <ul class="uims-list small">
+        {% for m in meetings %}<li><span class="min-w-0"><a href="{% url 'meetings:meeting_detail' m.pk %}">{{ m.title }}</a><span class="d-block caption text-muted">{{ m.scheduled_at|date:'D d M, H:i' }} · {% if request.user.is_student %}{{ m.organizer.get_full_name }}{% else %}{{ m.student.user.get_full_name }}{% endif %}</span></span>{% status_pill m.status m.get_status_display %}</li>
+        {% empty %}<li class="text-muted">No upcoming meetings.</li>{% endfor %}
+    </ul>
+</section>

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Applicants{% endblock %}
+{% block page_title %}Applicants{% endblock %}
+{% block page_subtitle %}Sorted by AI match score by default. Filter manually by department, CGPA, skills and projects.{% endblock %}
+{% block content %}
+<form method="get" class="uims-filters">
+    <div class="row g-2">
+        <div class="col-12 col-md-4"><label class="visually-hidden" for="{{ form.internship.id_for_label }}">Post</label>{{ form.internship }}</div>
+        <div class="col-6 col-md-2"><label class="visually-hidden" for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}</div>
+        <div class="col-6 col-md-3"><label class="visually-hidden" for="{{ form.department.id_for_label }}">Department</label>{{ form.department }}</div>
+        <div class="col-6 col-md-3"><label class="visually-hidden" for="{{ form.sort.id_for_label }}">Sort</label>{{ form.sort }}</div>
+        <div class="col-3 col-md-2"><label class="visually-hidden" for="{{ form.cgpa_min.id_for_label }}">Min CGPA</label><input class="form-control" type="number" step="0.01" min="0" max="4" name="cgpa_min" id="{{ form.cgpa_min.id_for_label }}" placeholder="Min CGPA" value="{{ form.cgpa_min.value|default_if_none:'' }}"></div>
+        <div class="col-3 col-md-2"><label class="visually-hidden" for="{{ form.cgpa_max.id_for_label }}">Max CGPA</label><input class="form-control" type="number" step="0.01" min="0" max="4" name="cgpa_max" id="{{ form.cgpa_max.id_for_label }}" placeholder="Max CGPA" value="{{ form.cgpa_max.value|default_if_none:'' }}"></div>
+        <div class="col-6 col-md-3"><label class="visually-hidden" for="{{ form.skills.id_for_label }}">Skills</label>{{ form.skills }}</div>
+        <div class="col-8 col-md-3"><label class="visually-hidden" for="{{ form.projects.id_for_label }}">Projects</label><input class="form-control" name="projects" id="{{ form.projects.id_for_label }}" placeholder="Projects keyword" value="{{ form.projects.value|default_if_none:'' }}"></div>
+        <div class="col-4 col-md-2 d-flex gap-2"><button class="btn btn-primary btn-sm flex-fill" type="submit">Filter</button><a class="btn btn-outline-secondary btn-sm" href="{% url 'internships:company_applicants' %}">Clear</a></div>
+    </div>
+</form>
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table table-hover">
+    <thead><tr><th>Applicant</th><th class="d-none d-md-table-cell">Post</th><th>Match {% if sort == 'match' %}{% ai_badge 'AI' %}{% endif %}</th><th class="d-none d-lg-table-cell">CGPA</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for a in applications %}
+        <tr>
+            <td><a class="fw-medium" href="{% url 'internships:application_detail' a.pk %}">{{ a.student.user.get_full_name }}</a>
+                <div class="caption text-muted">{{ a.student.department.code }} · {{ a.student.skills|truncatechars:48 }}</div></td>
+            <td class="d-none d-md-table-cell small">{{ a.internship.title }}</td>
+            <td class="tabular" style="min-width:110px">{% if a.match_score is not None %}<strong>{{ a.match_score|floatformat:0 }}</strong><div class="uims-progress mt-1"><div class="uims-progress__bar" style="width: {{ a.match_score|percent_width }}"></div></div>{% else %}—{% endif %}</td>
+            <td class="d-none d-lg-table-cell tabular">{{ a.student.cgpa|default:'—' }}</td>
+            <td>{% status_pill a.status a.get_status_display %}</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'internships:application_detail' a.pk %}">Review</a></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6">{% include 'partials/_empty.html' with text='No applicants match these filters.' icon_name='inbox' %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% include 'partials/_pagination.html' %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Public intern page{% endblock %}
+{% block public_content %}{% include 'core/_public_body.html' %}{% endblock %}
+{% block page_title %}Public intern page{% endblock %}
+{% block page_subtitle %}Companies that host interns and what seniors say about them.{% endblock %}
+{% block page_actions %}{% if request.user.is_student %}<a class="btn btn-primary" href="{% url 'core:my_stories' %}">{% icon 'edit' %} My story</a>{% endif %}{% endblock %}
+{% block content %}{% include 'core/_public_body.html' with in_app=True %}{% endblock %}

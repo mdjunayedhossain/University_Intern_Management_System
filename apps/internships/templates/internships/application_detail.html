@@ -1,0 +1,48 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Applicant {{ application.student.user.get_full_name }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'internships:company_applicants' %}">Applicants</a></li><li class="breadcrumb-item active">{{ application.student.user.get_full_name }}</li>{% endblock %}
+{% block page_title %}{{ application.student.user.get_full_name }}{% endblock %}
+{% block page_subtitle %}Applied for {{ application.internship.title }} on {{ application.applied_at|date:'d M Y' }}.{% endblock %}
+{% block page_actions %}{% status_pill application.status application.get_status_display %}{% endblock %}
+{% block content %}
+{% with s=application.student %}
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">Profile</h2>
+            <dl class="uims-dl">
+                <dt>Department</dt><dd>{{ s.department }}</dd>
+                <dt>Batch</dt><dd>{{ s.batch|default:'—' }}</dd>
+                <dt>CGPA</dt><dd class="tabular">{{ s.cgpa|default:'—' }}</dd>
+                <dt>Skills</dt><dd>{% for t in s.skills|split_tags %}<span class="uims-tag">{{ t }}</span>{% empty %}—{% endfor %}</dd>
+                <dt>Projects</dt><dd class="text-pre">{{ s.projects|default:'—' }}</dd>
+                <dt>CV</dt><dd>{% if s.cv_file %}<a href="{% file_url 'cv' s %}">{% icon 'download' %} Download CV</a>{% else %}<span class="text-muted">No CV uploaded</span>{% endif %}</dd>
+            </dl>
+        </section>
+    </div>
+    <div class="col-12 col-lg-5">
+        <section class="uims-card mb-4">
+            <div class="uims-card__head"><h2 class="uims-card__title">Match with this post</h2>{% ai_badge %}</div>
+            <div class="d-flex align-items-baseline gap-2"><span class="uims-kpi__value">{{ match.score|floatformat:0 }}</span><span class="small text-muted">out of 100</span></div>
+            {% if match.matched %}<p class="small mt-3 mb-1">Matching requirements: {{ match.matched|join:', ' }}</p>{% endif %}
+            {% if match.missing %}<p class="small text-muted mb-0">Missing: {{ match.missing|join:', ' }}</p>{% endif %}
+            <p class="caption text-muted mt-2 mb-0">Based only on skills, projects, CV text and the post. You decide.</p>
+        </section>
+        <section class="uims-card">
+            <h2 class="uims-card__title mb-3">Decision</h2>
+            {% if application.status == 'APPLIED' or application.status == 'SHORTLISTED' %}
+            <div class="d-flex flex-wrap gap-2">
+                {% if application.status == 'APPLIED' %}
+                <form method="post" action="{% url 'internships:application_action' application.pk 'shortlist' %}">{% csrf_token %}<button class="btn btn-primary" type="submit">Shortlist</button></form>
+                {% else %}
+                <form method="post" action="{% url 'internships:application_action' application.pk 'select' %}">{% csrf_token %}<button class="btn btn-success" type="submit" data-confirm="Select {{ s.user.get_full_name }} for {{ application.internship.title }}? A placement is created and the student's other applications are withdrawn.">Select</button></form>
+                {% endif %}
+                <form method="post" action="{% url 'internships:application_action' application.pk 'reject' %}">{% csrf_token %}<button class="btn btn-outline-danger" type="submit" data-confirm="Reject this application? The student is notified.">Reject</button></form>
+            </div>
+            {% if application.status == 'APPLIED' %}<p class="caption text-muted mt-2 mb-0">Shortlist first, then select.</p>{% endif %}
+            {% else %}<p class="small text-muted mb-0">No further action: the application is {{ application.get_status_display|lower }}.</p>{% endif %}
+        </section>
+    </div>
+</div>
+{% endwith %}
+{% endblock %}

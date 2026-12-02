@@ -1,0 +1,8 @@
+<ol class="uims-steps" aria-label="Approval steps">
+    {% for s in steps %}
+    <li class="is-{{ s.state }}"{% if s.state == 'current' %} aria-current="step"{% endif %}>
+        <span class="uims-steps__label">{{ s.label }}</span>
+        <span class="caption {% if s.state == 'negative' %}text-danger-uims{% elif s.state == 'done' %}text-teal{% else %}text-muted{% endif %}">{{ s.text }}</span>
+    </li>
+    {% endfor %}
+</ol>

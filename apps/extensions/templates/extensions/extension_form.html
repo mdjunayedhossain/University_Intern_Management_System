@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Request extension{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'extensions:my_extensions' %}">Extension</a></li><li class="breadcrumb-item active">Request</li>{% endblock %}
+{% block page_title %}Request an extension{% endblock %}
+{% block page_subtitle %}{% if placement %}Current end date: {{ placement.end_date|date:'d M Y' }}. The new date must be later.{% endif %}{% endblock %}
+{% block content %}
+<form method="post" class="uims-card" style="max-width:720px" novalidate>{% csrf_token %}
+    {% include 'partials/_form_fields.html' with form=form %}
+    <div class="d-flex justify-content-end gap-2 mt-4"><a class="btn btn-outline-secondary" href="{% url 'extensions:my_extensions' %}">Cancel</a><button class="btn btn-primary" type="submit">Send request</button></div>
+</form>
+{% endblock %}

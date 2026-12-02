@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% load uims_tags %}
+{% block title %}Proposals{% endblock %}
+{% block page_title %}Proposals{% endblock %}
+{% block page_subtitle %}Proposals from your assigned students. Oldest pending first.{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+    {% for v, l in statuses %}<a class="btn btn-sm {% if status == v %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?status={{ v }}">{{ l }}</a>{% endfor %}
+    <a class="btn btn-sm {% if status == 'ALL' %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?status=ALL">All</a>
+</div>
+<div class="uims-table-wrap"><div class="table-responsive">
+<table class="table uims-table table-hover">
+    <thead><tr><th>Proposal</th><th>Student</th><th class="d-none d-md-table-cell">Submitted</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for p in proposals %}
+        <tr><td><a class="fw-medium" href="{% url 'proposals:proposal_detail' p.pk %}">{{ p.title }}</a><div class="caption text-muted">Version {{ p.version }}</div></td>
+            <td>{{ p.student.user.get_full_name }}<div class="caption text-muted mono">{{ p.student.student_id }}</div></td>
+            <td class="d-none d-md-table-cell small tabular">{{ p.submitted_at|date:'d M Y' }}</td>
+            <td>{% status_pill p.status p.get_status_display %}</td>
+            <td class="text-end"><a class="btn btn-sm {% if p.status == 'PENDING' %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="{% url 'proposals:proposal_detail' p.pk %}">{% if p.status == 'PENDING' %}Review{% else %}Open{% endif %}</a></td></tr>
+    {% empty %}
+        <tr><td colspan="5">{% include 'partials/_empty.html' with text='No proposals in this list.' icon_name='file' %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}

@@ -60,8 +60,8 @@ class ExtensionOpinion(models.Model):
 
 class ExtensionDecision(models.Model):
     class Decision(models.TextChoices):
-        APPROVED = 'APPROVED', 'Approve'
-        REJECTED = 'REJECTED', 'Reject'
+        APPROVED = 'APPROVED', 'Approved'
+        REJECTED = 'REJECTED', 'Rejected'
 
     request = models.OneToOneField(ExtensionRequest, on_delete=models.CASCADE, related_name='decision')
     decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='extension_decisions')
